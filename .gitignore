@@ -1,0 +1,21 @@
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+
+# Python bytecode & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Raw NSERC CSV dumps (keep compiled data/*.json tracked)
+data/*.csv
+
+# OS & editor clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

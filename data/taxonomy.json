@@ -1,0 +1,2114 @@
+{
+  "T10054": {
+    "topic_id": "T10054",
+    "topic_name": "Parallel Computing and Optimization Techniques",
+    "subfield_id": "1708",
+    "subfield_name": "Hardware and Architecture",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11937": {
+    "topic_id": "T11937",
+    "topic_name": "Research Data Management Practices",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13681": {
+    "topic_id": "T13681",
+    "topic_name": "Engineering and Information Technology",
+    "subfield_id": "1712",
+    "subfield_name": "Software",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10126": {
+    "topic_id": "T10126",
+    "topic_name": "Logic, programming, and type systems",
+    "subfield_id": "1712",
+    "subfield_name": "Software",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10036": {
+    "topic_id": "T10036",
+    "topic_name": "Advanced Neural Network Applications",
+    "subfield_id": "1707",
+    "subfield_name": "Computer Vision and Pattern Recognition",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10181": {
+    "topic_id": "T10181",
+    "topic_name": "Natural Language Processing Techniques",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12216": {
+    "topic_id": "T12216",
+    "topic_name": "Network Time Synchronization Technologies",
+    "subfield_id": "1705",
+    "subfield_name": "Computer Networks and Communications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10430": {
+    "topic_id": "T10430",
+    "topic_name": "Software Engineering Techniques and Practices",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10028": {
+    "topic_id": "T10028",
+    "topic_name": "Topic Modeling",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10138": {
+    "topic_id": "T10138",
+    "topic_name": "Network Traffic and Congestion Control",
+    "subfield_id": "1705",
+    "subfield_name": "Computer Networks and Communications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10533": {
+    "topic_id": "T10533",
+    "topic_name": "Teaching and Learning Programming",
+    "subfield_id": "1706",
+    "subfield_name": "Computer Science Applications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10052": {
+    "topic_id": "T10052",
+    "topic_name": "Medical Image Segmentation Techniques",
+    "subfield_id": "1707",
+    "subfield_name": "Computer Vision and Pattern Recognition",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10270": {
+    "topic_id": "T10270",
+    "topic_name": "Blockchain Technology Applications and Security",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10400": {
+    "topic_id": "T10400",
+    "topic_name": "Network Security and Intrusion Detection",
+    "subfield_id": "1705",
+    "subfield_name": "Computer Networks and Communications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10734": {
+    "topic_id": "T10734",
+    "topic_name": "Information and Cyber Security",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10101": {
+    "topic_id": "T10101",
+    "topic_name": "Cloud Computing and Resource Management",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10317": {
+    "topic_id": "T10317",
+    "topic_name": "Advanced Database Systems and Queries",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10481": {
+    "topic_id": "T10481",
+    "topic_name": "Computer Graphics and Visualization Techniques",
+    "subfield_id": "1704",
+    "subfield_name": "Computer Graphics and Computer-Aided Design",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T14496": {
+    "topic_id": "T14496",
+    "topic_name": "Educational Technology and E-Learning",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10470": {
+    "topic_id": "T10470",
+    "topic_name": "Usability and User Interface Design",
+    "subfield_id": "1709",
+    "subfield_name": "Human-Computer Interaction",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10100": {
+    "topic_id": "T10100",
+    "topic_name": "Metaheuristic Optimization Algorithms Research",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10201": {
+    "topic_id": "T10201",
+    "topic_name": "Speech Recognition and Synthesis",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10883": {
+    "topic_id": "T10883",
+    "topic_name": "Ethics and Social Impacts of AI",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12799": {
+    "topic_id": "T12799",
+    "topic_name": "Mobile and Web Applications",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10215": {
+    "topic_id": "T10215",
+    "topic_name": "Semantic Web and Ontologies",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10792": {
+    "topic_id": "T10792",
+    "topic_name": "Matrix Theory and Algorithms",
+    "subfield_id": "1703",
+    "subfield_name": "Computational Theory and Mathematics",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10320": {
+    "topic_id": "T10320",
+    "topic_name": "Neural Networks and Applications",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10286": {
+    "topic_id": "T10286",
+    "topic_name": "Information Retrieval and Search Behavior",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10689": {
+    "topic_id": "T10689",
+    "topic_name": "Remote-Sensing Image Classification",
+    "subfield_id": "1707",
+    "subfield_name": "Computer Vision and Pattern Recognition",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10203": {
+    "topic_id": "T10203",
+    "topic_name": "Recommender Systems and Techniques",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10638": {
+    "topic_id": "T10638",
+    "topic_name": "Optical measurement and interference techniques",
+    "subfield_id": "1707",
+    "subfield_name": "Computer Vision and Pattern Recognition",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10237": {
+    "topic_id": "T10237",
+    "topic_name": "Cryptography and Data Security",
+    "subfield_id": "1705",
+    "subfield_name": "Computer Networks and Communications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10260": {
+    "topic_id": "T10260",
+    "topic_name": "Software Engineering Research",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10331": {
+    "topic_id": "T10331",
+    "topic_name": "Video Surveillance and Tracking Methods",
+    "subfield_id": "1707",
+    "subfield_name": "Computer Vision and Pattern Recognition",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10860": {
+    "topic_id": "T10860",
+    "topic_name": "Speech and Audio Processing",
+    "subfield_id": "1711",
+    "subfield_name": "Signal Processing",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10080": {
+    "topic_id": "T10080",
+    "topic_name": "Energy Efficient Wireless Sensor Networks",
+    "subfield_id": "1705",
+    "subfield_name": "Computer Networks and Communications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11010": {
+    "topic_id": "T11010",
+    "topic_name": "Logic, Reasoning, and Knowledge",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10720": {
+    "topic_id": "T10720",
+    "topic_name": "Complexity and Algorithms in Graphs",
+    "subfield_id": "1703",
+    "subfield_name": "Computational Theory and Mathematics",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T14254": {
+    "topic_id": "T14254",
+    "topic_name": "Digital Media and Visual Art",
+    "subfield_id": "1704",
+    "subfield_name": "Computer Graphics and Computer-Aided Design",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10743": {
+    "topic_id": "T10743",
+    "topic_name": "Software Testing and Debugging Techniques",
+    "subfield_id": "1712",
+    "subfield_name": "Software",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10664": {
+    "topic_id": "T10664",
+    "topic_name": "Sentiment Analysis and Opinion Mining",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10904": {
+    "topic_id": "T10904",
+    "topic_name": "Embedded Systems Design Techniques",
+    "subfield_id": "1708",
+    "subfield_name": "Hardware and Architecture",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10639": {
+    "topic_id": "T10639",
+    "topic_name": "Advanced Software Engineering Methodologies",
+    "subfield_id": "1712",
+    "subfield_name": "Software",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10799": {
+    "topic_id": "T10799",
+    "topic_name": "Data Visualization and Analytics",
+    "subfield_id": "1704",
+    "subfield_name": "Computer Graphics and Computer-Aided Design",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10715": {
+    "topic_id": "T10715",
+    "topic_name": "Distributed and Parallel Computing Systems",
+    "subfield_id": "1705",
+    "subfield_name": "Computer Networks and Communications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10764": {
+    "topic_id": "T10764",
+    "topic_name": "Privacy-Preserving Technologies in Data",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10462": {
+    "topic_id": "T10462",
+    "topic_name": "Reinforcement Learning in Robotics",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10862": {
+    "topic_id": "T10862",
+    "topic_name": "AI in cancer detection",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10648": {
+    "topic_id": "T10648",
+    "topic_name": "Virtual Reality Applications and Impacts",
+    "subfield_id": "1709",
+    "subfield_name": "Human-Computer Interaction",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10142": {
+    "topic_id": "T10142",
+    "topic_name": "Formal Methods in Verification",
+    "subfield_id": "1703",
+    "subfield_name": "Computational Theory and Mathematics",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10374": {
+    "topic_id": "T10374",
+    "topic_name": "Advanced Graph Theory Research",
+    "subfield_id": "1703",
+    "subfield_name": "Computational Theory and Mathematics",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10531": {
+    "topic_id": "T10531",
+    "topic_name": "Advanced Vision and Imaging",
+    "subfield_id": "1707",
+    "subfield_name": "Computer Vision and Pattern Recognition",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T14330": {
+    "topic_id": "T14330",
+    "topic_name": "Library Science and Information Systems",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10246": {
+    "topic_id": "T10246",
+    "topic_name": "Mobile Ad Hoc Networks",
+    "subfield_id": "1705",
+    "subfield_name": "Computer Networks and Communications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10601": {
+    "topic_id": "T10601",
+    "topic_name": "Handwritten Text Recognition Techniques",
+    "subfield_id": "1707",
+    "subfield_name": "Computer Vision and Pattern Recognition",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10772": {
+    "topic_id": "T10772",
+    "topic_name": "Distributed systems and fault tolerance",
+    "subfield_id": "1705",
+    "subfield_name": "Computer Networks and Communications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10191": {
+    "topic_id": "T10191",
+    "topic_name": "Robotics and Sensor-Based Localization",
+    "subfield_id": "1707",
+    "subfield_name": "Computer Vision and Pattern Recognition",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10741": {
+    "topic_id": "T10741",
+    "topic_name": "Video Coding and Compression Technologies",
+    "subfield_id": "1711",
+    "subfield_name": "Signal Processing",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10388": {
+    "topic_id": "T10388",
+    "topic_name": "Advanced Steganography and Watermarking Techniques",
+    "subfield_id": "1707",
+    "subfield_name": "Computer Vision and Pattern Recognition",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10888": {
+    "topic_id": "T10888",
+    "topic_name": "Augmented Reality Applications",
+    "subfield_id": "1707",
+    "subfield_name": "Computer Vision and Pattern Recognition",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10575": {
+    "topic_id": "T10575",
+    "topic_name": "Wireless Communication Networks Research",
+    "subfield_id": "1705",
+    "subfield_name": "Computer Networks and Communications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10273": {
+    "topic_id": "T10273",
+    "topic_name": "IoT and Edge/Fog Computing",
+    "subfield_id": "1705",
+    "subfield_name": "Computer Networks and Communications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10824": {
+    "topic_id": "T10824",
+    "topic_name": "Image Retrieval and Classification Techniques",
+    "subfield_id": "1707",
+    "subfield_name": "Computer Vision and Pattern Recognition",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10667": {
+    "topic_id": "T10667",
+    "topic_name": "Emotion and Mood Recognition",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13904": {
+    "topic_id": "T13904",
+    "topic_name": "Artificial Intelligence Applications",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10637": {
+    "topic_id": "T10637",
+    "topic_name": "Advanced Clustering Algorithms Research",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11122": {
+    "topic_id": "T11122",
+    "topic_name": "Online Learning and Analytics",
+    "subfield_id": "1706",
+    "subfield_name": "Computer Science Applications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10444": {
+    "topic_id": "T10444",
+    "topic_name": "Context-Aware Activity Recognition Systems",
+    "subfield_id": "1707",
+    "subfield_name": "Computer Vision and Pattern Recognition",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10901": {
+    "topic_id": "T10901",
+    "topic_name": "Advanced Data Compression Techniques",
+    "subfield_id": "1707",
+    "subfield_name": "Computer Vision and Pattern Recognition",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10719": {
+    "topic_id": "T10719",
+    "topic_name": "3D Shape Modeling and Analysis",
+    "subfield_id": "1704",
+    "subfield_name": "Computer Graphics and Computer-Aided Design",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11181": {
+    "topic_id": "T11181",
+    "topic_name": "Advanced Data Storage Technologies",
+    "subfield_id": "1705",
+    "subfield_name": "Computer Networks and Communications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10456": {
+    "topic_id": "T10456",
+    "topic_name": "Multi-Agent Systems and Negotiation",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11727": {
+    "topic_id": "T11727",
+    "topic_name": "Advanced Algebra and Logic",
+    "subfield_id": "1703",
+    "subfield_name": "Computational Theory and Mathematics",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11567": {
+    "topic_id": "T11567",
+    "topic_name": "semigroups and automata theory",
+    "subfield_id": "1703",
+    "subfield_name": "Computational Theory and Mathematics",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10688": {
+    "topic_id": "T10688",
+    "topic_name": "Image and Signal Denoising Methods",
+    "subfield_id": "1707",
+    "subfield_name": "Computer Vision and Pattern Recognition",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10820": {
+    "topic_id": "T10820",
+    "topic_name": "Fuzzy Logic and Control Systems",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11450": {
+    "topic_id": "T11450",
+    "topic_name": "Model-Driven Software Engineering Techniques",
+    "subfield_id": "1712",
+    "subfield_name": "Software",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10714": {
+    "topic_id": "T10714",
+    "topic_name": "Software-Defined Networks and 5G",
+    "subfield_id": "1705",
+    "subfield_name": "Computer Networks and Communications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10545": {
+    "topic_id": "T10545",
+    "topic_name": "Optimization and Variational Analysis",
+    "subfield_id": "1703",
+    "subfield_name": "Computational Theory and Mathematics",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10951": {
+    "topic_id": "T10951",
+    "topic_name": "Cryptographic Implementations and Security",
+    "subfield_id": "1708",
+    "subfield_name": "Hardware and Architecture",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10828": {
+    "topic_id": "T10828",
+    "topic_name": "Biometric Identification and Security",
+    "subfield_id": "1711",
+    "subfield_name": "Signal Processing",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10679": {
+    "topic_id": "T10679",
+    "topic_name": "Service-Oriented Architecture and Web Services",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12797": {
+    "topic_id": "T12797",
+    "topic_name": "History of Computing Technologies",
+    "subfield_id": "1706",
+    "subfield_name": "Computer Science Applications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10711": {
+    "topic_id": "T10711",
+    "topic_name": "Target Tracking and Data Fusion in Sensor Networks",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11448": {
+    "topic_id": "T11448",
+    "topic_name": "Face recognition and analysis",
+    "subfield_id": "1707",
+    "subfield_name": "Computer Vision and Pattern Recognition",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10789": {
+    "topic_id": "T10789",
+    "topic_name": "Interactive and Immersive Displays",
+    "subfield_id": "1709",
+    "subfield_name": "Human-Computer Interaction",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11714": {
+    "topic_id": "T11714",
+    "topic_name": "Multimodal Machine Learning Applications",
+    "subfield_id": "1707",
+    "subfield_name": "Computer Vision and Pattern Recognition",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11158": {
+    "topic_id": "T11158",
+    "topic_name": "Wireless Networks and Protocols",
+    "subfield_id": "1705",
+    "subfield_name": "Computer Networks and Communications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10927": {
+    "topic_id": "T10927",
+    "topic_name": "Access Control and Trust",
+    "subfield_id": "1705",
+    "subfield_name": "Computer Networks and Communications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13373": {
+    "topic_id": "T13373",
+    "topic_name": "Data Mining and Machine Learning Applications",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10803": {
+    "topic_id": "T10803",
+    "topic_name": "Innovative Human-Technology Interaction",
+    "subfield_id": "1709",
+    "subfield_name": "Human-Computer Interaction",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10986": {
+    "topic_id": "T10986",
+    "topic_name": "RFID technology advancements",
+    "subfield_id": "1705",
+    "subfield_name": "Computer Networks and Communications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T14455": {
+    "topic_id": "T14455",
+    "topic_name": "Technology and Education Systems",
+    "subfield_id": "1705",
+    "subfield_name": "Computer Networks and Communications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11034": {
+    "topic_id": "T11034",
+    "topic_name": "Digital Filter Design and Implementation",
+    "subfield_id": "1711",
+    "subfield_name": "Signal Processing",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11504": {
+    "topic_id": "T11504",
+    "topic_name": "Advanced Authentication Protocols Security",
+    "subfield_id": "1705",
+    "subfield_name": "Computer Networks and Communications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10538": {
+    "topic_id": "T10538",
+    "topic_name": "Data Mining Algorithms and Applications",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10906": {
+    "topic_id": "T10906",
+    "topic_name": "AI-based Problem Solving and Planning",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T14216": {
+    "topic_id": "T14216",
+    "topic_name": "Multimedia Learning Systems",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11424": {
+    "topic_id": "T11424",
+    "topic_name": "Security and Verification in Computing",
+    "subfield_id": "1708",
+    "subfield_name": "Hardware and Architecture",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10775": {
+    "topic_id": "T10775",
+    "topic_name": "Generative Adversarial Networks and Image Synthesis",
+    "subfield_id": "1707",
+    "subfield_name": "Computer Vision and Pattern Recognition",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11321": {
+    "topic_id": "T11321",
+    "topic_name": "Error Correcting Code Techniques",
+    "subfield_id": "1705",
+    "subfield_name": "Computer Networks and Communications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10931": {
+    "topic_id": "T10931",
+    "topic_name": "Direction-of-Arrival Estimation Techniques",
+    "subfield_id": "1711",
+    "subfield_name": "Signal Processing",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11689": {
+    "topic_id": "T11689",
+    "topic_name": "Adversarial Robustness in Machine Learning",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11902": {
+    "topic_id": "T11902",
+    "topic_name": "Intelligent Tutoring Systems and Adaptive Learning",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T14103": {
+    "topic_id": "T14103",
+    "topic_name": "Educational Management and Quality",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10933": {
+    "topic_id": "T10933",
+    "topic_name": "Real-Time Systems Scheduling",
+    "subfield_id": "1708",
+    "subfield_name": "Hardware and Architecture",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11307": {
+    "topic_id": "T11307",
+    "topic_name": "Domain Adaptation and Few-Shot Learning",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11309": {
+    "topic_id": "T11309",
+    "topic_name": "Music and Audio Processing",
+    "subfield_id": "1711",
+    "subfield_name": "Signal Processing",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10829": {
+    "topic_id": "T10829",
+    "topic_name": "Interconnection Networks and Systems",
+    "subfield_id": "1705",
+    "subfield_name": "Computer Networks and Communications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10579": {
+    "topic_id": "T10579",
+    "topic_name": "Cognitive Radio Networks and Spectrum Sensing",
+    "subfield_id": "1705",
+    "subfield_name": "Computer Networks and Communications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11032": {
+    "topic_id": "T11032",
+    "topic_name": "VLSI and Analog Circuit Testing",
+    "subfield_id": "1708",
+    "subfield_name": "Hardware and Architecture",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11370": {
+    "topic_id": "T11370",
+    "topic_name": "Mobile Learning in Education",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12031": {
+    "topic_id": "T12031",
+    "topic_name": "Speech and dialogue systems",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12026": {
+    "topic_id": "T12026",
+    "topic_name": "Explainable Artificial Intelligence (XAI)",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10996": {
+    "topic_id": "T10996",
+    "topic_name": "Computational Geometry and Mesh Generation",
+    "subfield_id": "1704",
+    "subfield_name": "Computer Graphics and Computer-Aided Design",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11019": {
+    "topic_id": "T11019",
+    "topic_name": "Image Enhancement Techniques",
+    "subfield_id": "1707",
+    "subfield_name": "Computer Vision and Pattern Recognition",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12983": {
+    "topic_id": "T12983",
+    "topic_name": "Satellite Image Processing and Photogrammetry",
+    "subfield_id": "1707",
+    "subfield_name": "Computer Vision and Pattern Recognition",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10627": {
+    "topic_id": "T10627",
+    "topic_name": "Advanced Image and Video Retrieval Techniques",
+    "subfield_id": "1707",
+    "subfield_name": "Computer Vision and Pattern Recognition",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11398": {
+    "topic_id": "T11398",
+    "topic_name": "Hand Gesture Recognition Systems",
+    "subfield_id": "1709",
+    "subfield_name": "Human-Computer Interaction",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10812": {
+    "topic_id": "T10812",
+    "topic_name": "Human Pose and Action Recognition",
+    "subfield_id": "1707",
+    "subfield_name": "Computer Vision and Pattern Recognition",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11574": {
+    "topic_id": "T11574",
+    "topic_name": "Artificial Intelligence in Games",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11233": {
+    "topic_id": "T11233",
+    "topic_name": "Advanced Adaptive Filtering Techniques",
+    "subfield_id": "1711",
+    "subfield_name": "Signal Processing",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11105": {
+    "topic_id": "T11105",
+    "topic_name": "Advanced Image Processing Techniques",
+    "subfield_id": "1707",
+    "subfield_name": "Computer Vision and Pattern Recognition",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12127": {
+    "topic_id": "T12127",
+    "topic_name": "Software System Performance and Reliability",
+    "subfield_id": "1705",
+    "subfield_name": "Computer Networks and Communications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10057": {
+    "topic_id": "T10057",
+    "topic_name": "Face and Expression Recognition",
+    "subfield_id": "1707",
+    "subfield_name": "Computer Vision and Pattern Recognition",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11303": {
+    "topic_id": "T11303",
+    "topic_name": "Bayesian Modeling and Causal Inference",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11800": {
+    "topic_id": "T11800",
+    "topic_name": "User Authentication and Security Systems",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12601": {
+    "topic_id": "T12601",
+    "topic_name": "Web Applications and Data Management",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11125": {
+    "topic_id": "T11125",
+    "topic_name": "Petri Nets in System Modeling",
+    "subfield_id": "1703",
+    "subfield_name": "Computational Theory and Mathematics",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11644": {
+    "topic_id": "T11644",
+    "topic_name": "Spam and Phishing Detection",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10848": {
+    "topic_id": "T10848",
+    "topic_name": "Advanced Multi-Objective Optimization Algorithms",
+    "subfield_id": "1703",
+    "subfield_name": "Computational Theory and Mathematics",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10500": {
+    "topic_id": "T10500",
+    "topic_name": "Sparse and Compressive Sensing Techniques",
+    "subfield_id": "1711",
+    "subfield_name": "Signal Processing",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11675": {
+    "topic_id": "T11675",
+    "topic_name": "Open Source Software Innovations",
+    "subfield_id": "1706",
+    "subfield_name": "Computer Science Applications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10742": {
+    "topic_id": "T10742",
+    "topic_name": "Peer-to-Peer Network Technologies",
+    "subfield_id": "1705",
+    "subfield_name": "Computer Networks and Communications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13034": {
+    "topic_id": "T13034",
+    "topic_name": "Information Systems Education and Curriculum Development",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11241": {
+    "topic_id": "T11241",
+    "topic_name": "Advanced Malware Detection Techniques",
+    "subfield_id": "1712",
+    "subfield_name": "Software",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11165": {
+    "topic_id": "T11165",
+    "topic_name": "Image and Video Quality Assessment",
+    "subfield_id": "1707",
+    "subfield_name": "Computer Vision and Pattern Recognition",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11975": {
+    "topic_id": "T11975",
+    "topic_name": "Evolutionary Algorithms and Applications",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11550": {
+    "topic_id": "T11550",
+    "topic_name": "Text and Document Classification Technologies",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11719": {
+    "topic_id": "T11719",
+    "topic_name": "Data Quality and Management",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11435": {
+    "topic_id": "T11435",
+    "topic_name": "Polynomial and algebraic computation",
+    "subfield_id": "1703",
+    "subfield_name": "Computational Theory and Mathematics",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11707": {
+    "topic_id": "T11707",
+    "topic_name": "Gaze Tracking and Assistive Technology",
+    "subfield_id": "1709",
+    "subfield_name": "Human-Computer Interaction",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11106": {
+    "topic_id": "T11106",
+    "topic_name": "Data Management and Algorithms",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12205": {
+    "topic_id": "T12205",
+    "topic_name": "Time Series Analysis and Forecasting",
+    "subfield_id": "1711",
+    "subfield_name": "Signal Processing",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11614": {
+    "topic_id": "T11614",
+    "topic_name": "Cloud Data Security Solutions",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T14025": {
+    "topic_id": "T14025",
+    "topic_name": "Educational Technology and Assessment",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T10796": {
+    "topic_id": "T10796",
+    "topic_name": "Cooperative Communication and Network Coding",
+    "subfield_id": "1705",
+    "subfield_name": "Computer Networks and Communications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11512": {
+    "topic_id": "T11512",
+    "topic_name": "Anomaly Detection Techniques and Applications",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11273": {
+    "topic_id": "T11273",
+    "topic_name": "Advanced Graph Neural Networks",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13983": {
+    "topic_id": "T13983",
+    "topic_name": "Cybersecurity and Information Systems",
+    "subfield_id": "1705",
+    "subfield_name": "Computer Networks and Communications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12203": {
+    "topic_id": "T12203",
+    "topic_name": "Mobile Agent-Based Network Management",
+    "subfield_id": "1705",
+    "subfield_name": "Computer Networks and Communications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11693": {
+    "topic_id": "T11693",
+    "topic_name": "Cryptography and Residue Arithmetic",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12002": {
+    "topic_id": "T12002",
+    "topic_name": "Computability, Logic, AI Algorithms",
+    "subfield_id": "1703",
+    "subfield_name": "Computational Theory and Mathematics",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12479": {
+    "topic_id": "T12479",
+    "topic_name": "Web Application Security Vulnerabilities",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11063": {
+    "topic_id": "T11063",
+    "topic_name": "Rough Sets and Fuzzy Logic",
+    "subfield_id": "1703",
+    "subfield_name": "Computational Theory and Mathematics",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11017": {
+    "topic_id": "T11017",
+    "topic_name": "Chaos-based Image/Signal Encryption",
+    "subfield_id": "1707",
+    "subfield_name": "Computer Vision and Pattern Recognition",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11478": {
+    "topic_id": "T11478",
+    "topic_name": "Caching and Content Delivery",
+    "subfield_id": "1705",
+    "subfield_name": "Computer Networks and Communications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13194": {
+    "topic_id": "T13194",
+    "topic_name": "ICT in Developing Communities",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12016": {
+    "topic_id": "T12016",
+    "topic_name": "Web Data Mining and Analysis",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12535": {
+    "topic_id": "T12535",
+    "topic_name": "Machine Learning and Data Classification",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11596": {
+    "topic_id": "T11596",
+    "topic_name": "Constraint Satisfaction and Optimization",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11652": {
+    "topic_id": "T11652",
+    "topic_name": "Imbalanced Data Classification Techniques",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12034": {
+    "topic_id": "T12034",
+    "topic_name": "Digital and Cyber Forensics",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12072": {
+    "topic_id": "T12072",
+    "topic_name": "Machine Learning and Algorithms",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11498": {
+    "topic_id": "T11498",
+    "topic_name": "Security in Wireless Sensor Networks",
+    "subfield_id": "1705",
+    "subfield_name": "Computer Networks and Communications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11598": {
+    "topic_id": "T11598",
+    "topic_name": "Internet Traffic Analysis and Secure E-voting",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11439": {
+    "topic_id": "T11439",
+    "topic_name": "Video Analysis and Summarization",
+    "subfield_id": "1707",
+    "subfield_name": "Computer Vision and Pattern Recognition",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11697": {
+    "topic_id": "T11697",
+    "topic_name": "Numerical Methods and Algorithms",
+    "subfield_id": "1703",
+    "subfield_name": "Computational Theory and Mathematics",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13083": {
+    "topic_id": "T13083",
+    "topic_name": "Advanced Text Analysis Techniques",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12357": {
+    "topic_id": "T12357",
+    "topic_name": "Digital Media Forensic Detection",
+    "subfield_id": "1707",
+    "subfield_name": "Computer Vision and Pattern Recognition",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13702": {
+    "topic_id": "T13702",
+    "topic_name": "Machine Learning in Healthcare",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11901": {
+    "topic_id": "T11901",
+    "topic_name": "Bayesian Methods and Mixture Models",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12290": {
+    "topic_id": "T12290",
+    "topic_name": "Human Motion and Animation",
+    "subfield_id": "1704",
+    "subfield_name": "Computer Graphics and Computer-Aided Design",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12292": {
+    "topic_id": "T12292",
+    "topic_name": "Graph Theory and Algorithms",
+    "subfield_id": "1703",
+    "subfield_name": "Computational Theory and Mathematics",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12702": {
+    "topic_id": "T12702",
+    "topic_name": "Brain Tumor Detection and Classification",
+    "subfield_id": "1707",
+    "subfield_name": "Computer Vision and Pattern Recognition",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11612": {
+    "topic_id": "T11612",
+    "topic_name": "Stochastic Gradient Optimization Techniques",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12262": {
+    "topic_id": "T12262",
+    "topic_name": "Hate Speech and Cyberbullying Detection",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12549": {
+    "topic_id": "T12549",
+    "topic_name": "Image and Object Detection Techniques",
+    "subfield_id": "1707",
+    "subfield_name": "Computer Vision and Pattern Recognition",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12326": {
+    "topic_id": "T12326",
+    "topic_name": "Network Packet Processing and Optimization",
+    "subfield_id": "1708",
+    "subfield_name": "Hardware and Architecture",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13018": {
+    "topic_id": "T13018",
+    "topic_name": "Seismology and Earthquake Studies",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13038": {
+    "topic_id": "T13038",
+    "topic_name": "Internet of Things and AI",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12923": {
+    "topic_id": "T12923",
+    "topic_name": "Digital Image Processing Techniques",
+    "subfield_id": "1707",
+    "subfield_name": "Computer Vision and Pattern Recognition",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11704": {
+    "topic_id": "T11704",
+    "topic_name": "Mobile Crowdsensing and Crowdsourcing",
+    "subfield_id": "1706",
+    "subfield_name": "Computer Science Applications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11605": {
+    "topic_id": "T11605",
+    "topic_name": "Visual Attention and Saliency Detection",
+    "subfield_id": "1707",
+    "subfield_name": "Computer Vision and Pattern Recognition",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12541": {
+    "topic_id": "T12541",
+    "topic_name": "Graph Labeling and Dimension Problems",
+    "subfield_id": "1703",
+    "subfield_name": "Computational Theory and Mathematics",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12162": {
+    "topic_id": "T12162",
+    "topic_name": "Cellular Automata and Applications",
+    "subfield_id": "1703",
+    "subfield_name": "Computational Theory and Mathematics",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12122": {
+    "topic_id": "T12122",
+    "topic_name": "Physical Unclonable Functions (PUFs) and Hardware Security",
+    "subfield_id": "1708",
+    "subfield_name": "Hardware and Architecture",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13197": {
+    "topic_id": "T13197",
+    "topic_name": "Spreadsheets and End-User Computing",
+    "subfield_id": "1712",
+    "subfield_name": "Software",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13734": {
+    "topic_id": "T13734",
+    "topic_name": "Advanced Computational Techniques and Applications",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13650": {
+    "topic_id": "T13650",
+    "topic_name": "Computational Physics and Python Applications",
+    "subfield_id": "1712",
+    "subfield_name": "Software",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12611": {
+    "topic_id": "T12611",
+    "topic_name": "Neural Networks and Reservoir Computing",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13282": {
+    "topic_id": "T13282",
+    "topic_name": "Automated Road and Building Extraction",
+    "subfield_id": "1707",
+    "subfield_name": "Computer Vision and Pattern Recognition",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11447": {
+    "topic_id": "T11447",
+    "topic_name": "Blind Source Separation Techniques",
+    "subfield_id": "1711",
+    "subfield_name": "Signal Processing",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13559": {
+    "topic_id": "T13559",
+    "topic_name": "Edcuational Technology Systems",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13674": {
+    "topic_id": "T13674",
+    "topic_name": "Computer Science and Engineering",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12380": {
+    "topic_id": "T12380",
+    "topic_name": "Authorship Attribution and Profiling",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13267": {
+    "topic_id": "T13267",
+    "topic_name": "Advanced Theoretical and Applied Studies in Material Sciences and Geometry",
+    "subfield_id": "1704",
+    "subfield_name": "Computer Graphics and Computer-Aided Design",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T14381": {
+    "topic_id": "T14381",
+    "topic_name": "Psychiatry, Mental Health, Neuroscience",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12536": {
+    "topic_id": "T12536",
+    "topic_name": "Topological and Geometric Data Analysis",
+    "subfield_id": "1703",
+    "subfield_name": "Computational Theory and Mathematics",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12814": {
+    "topic_id": "T12814",
+    "topic_name": "Gaussian Processes and Bayesian Inference",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13270": {
+    "topic_id": "T13270",
+    "topic_name": "QR Code Applications and Technologies",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12131": {
+    "topic_id": "T12131",
+    "topic_name": "Wireless Signal Modulation Classification",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12389": {
+    "topic_id": "T12389",
+    "topic_name": "Infrared Target Detection Methodologies",
+    "subfield_id": "1707",
+    "subfield_name": "Computer Vision and Pattern Recognition",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T11896": {
+    "topic_id": "T11896",
+    "topic_name": "Opportunistic and Delay-Tolerant Networks",
+    "subfield_id": "1705",
+    "subfield_name": "Computer Networks and Communications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13851": {
+    "topic_id": "T13851",
+    "topic_name": "Law, AI, and Intellectual Property",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T14067": {
+    "topic_id": "T14067",
+    "topic_name": "Cloud Computing and Remote Desktop Technologies",
+    "subfield_id": "1708",
+    "subfield_name": "Hardware and Architecture",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12801": {
+    "topic_id": "T12801",
+    "topic_name": "Bluetooth and Wireless Communication Technologies",
+    "subfield_id": "1705",
+    "subfield_name": "Computer Networks and Communications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13062": {
+    "topic_id": "T13062",
+    "topic_name": "Cognitive Computing and Networks",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13976": {
+    "topic_id": "T13976",
+    "topic_name": "Web visibility and informetrics",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12423": {
+    "topic_id": "T12423",
+    "topic_name": "Software Reliability and Analysis Research",
+    "subfield_id": "1712",
+    "subfield_name": "Software",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12707": {
+    "topic_id": "T12707",
+    "topic_name": "Vehicle License Plate Recognition",
+    "subfield_id": "1707",
+    "subfield_name": "Computer Vision and Pattern Recognition",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12391": {
+    "topic_id": "T12391",
+    "topic_name": "Artificial Immune Systems Applications",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12874": {
+    "topic_id": "T12874",
+    "topic_name": "Digital Imaging for Blood Diseases",
+    "subfield_id": "1707",
+    "subfield_name": "Computer Vision and Pattern Recognition",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13999": {
+    "topic_id": "T13999",
+    "topic_name": "Digital Rights Management and Security",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T14339": {
+    "topic_id": "T14339",
+    "topic_name": "Image Processing and 3D Reconstruction",
+    "subfield_id": "1707",
+    "subfield_name": "Computer Vision and Pattern Recognition",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12676": {
+    "topic_id": "T12676",
+    "topic_name": "Machine Learning and ELM",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13874": {
+    "topic_id": "T13874",
+    "topic_name": "Information Architecture and Usability",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12761": {
+    "topic_id": "T12761",
+    "topic_name": "Data Stream Mining Techniques",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12879": {
+    "topic_id": "T12879",
+    "topic_name": "Distributed Sensor Networks and Detection Algorithms",
+    "subfield_id": "1705",
+    "subfield_name": "Computer Networks and Communications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12943": {
+    "topic_id": "T12943",
+    "topic_name": "COVID-19 Digital Contact Tracing",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T14042": {
+    "topic_id": "T14042",
+    "topic_name": "Technology and Security Systems",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13820": {
+    "topic_id": "T13820",
+    "topic_name": "SAS software applications and methods",
+    "subfield_id": "1712",
+    "subfield_name": "Software",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T14098": {
+    "topic_id": "T14098",
+    "topic_name": "Energy Efficiency in Computing",
+    "subfield_id": "1708",
+    "subfield_name": "Hardware and Architecture",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13182": {
+    "topic_id": "T13182",
+    "topic_name": "Quantum-Dot Cellular Automata",
+    "subfield_id": "1703",
+    "subfield_name": "Computational Theory and Mathematics",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13898": {
+    "topic_id": "T13898",
+    "topic_name": "Diverse Interdisciplinary Research Studies",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13523": {
+    "topic_id": "T13523",
+    "topic_name": "Mathematics, Computing, and Information Processing",
+    "subfield_id": "1703",
+    "subfield_name": "Computational Theory and Mathematics",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T14246": {
+    "topic_id": "T14246",
+    "topic_name": "E-Learning and Knowledge Management",
+    "subfield_id": "1706",
+    "subfield_name": "Computer Science Applications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13274": {
+    "topic_id": "T13274",
+    "topic_name": "Expert finding and Q&A systems",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13913": {
+    "topic_id": "T13913",
+    "topic_name": "Blockchain Technology in Education and Learning",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T12805": {
+    "topic_id": "T12805",
+    "topic_name": "Cognitive Science and Mapping",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13553": {
+    "topic_id": "T13553",
+    "topic_name": "Age of Information Optimization",
+    "subfield_id": "1705",
+    "subfield_name": "Computer Networks and Communications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13935": {
+    "topic_id": "T13935",
+    "topic_name": "Mathematical Control Systems and Analysis",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13579": {
+    "topic_id": "T13579",
+    "topic_name": "Image and Video Stabilization",
+    "subfield_id": "1707",
+    "subfield_name": "Computer Vision and Pattern Recognition",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T14353": {
+    "topic_id": "T14353",
+    "topic_name": "Wireless Sensor Networks for Data Analysis",
+    "subfield_id": "1705",
+    "subfield_name": "Computer Networks and Communications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T14319": {
+    "topic_id": "T14319",
+    "topic_name": "Currency Recognition and Detection",
+    "subfield_id": "1707",
+    "subfield_name": "Computer Vision and Pattern Recognition",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T14074": {
+    "topic_id": "T14074",
+    "topic_name": "Persona Design and Applications",
+    "subfield_id": "1709",
+    "subfield_name": "Human-Computer Interaction",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13832": {
+    "topic_id": "T13832",
+    "topic_name": "Advanced Decision-Making Techniques",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T14435": {
+    "topic_id": "T14435",
+    "topic_name": "Information Retrieval and Data Mining",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T14250": {
+    "topic_id": "T14250",
+    "topic_name": "Energy and Environmental Systems",
+    "subfield_id": "1705",
+    "subfield_name": "Computer Networks and Communications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T14071": {
+    "topic_id": "T14071",
+    "topic_name": "Healthcare during COVID-19 Pandemic",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13647": {
+    "topic_id": "T13647",
+    "topic_name": "AI and Big Data Applications",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13482": {
+    "topic_id": "T13482",
+    "topic_name": "Engineering Education and Technology",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T14347": {
+    "topic_id": "T14347",
+    "topic_name": "Big Data and Digital Economy",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T14351": {
+    "topic_id": "T14351",
+    "topic_name": "Statistical and Computational Modeling",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13873": {
+    "topic_id": "T13873",
+    "topic_name": "Educational Methods and Technology",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T14484": {
+    "topic_id": "T14484",
+    "topic_name": "Technology and Data Analysis",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13676": {
+    "topic_id": "T13676",
+    "topic_name": "Educational and Technological Research",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13345": {
+    "topic_id": "T13345",
+    "topic_name": "Advanced Technologies and Applied Computing",
+    "subfield_id": "1705",
+    "subfield_name": "Computer Networks and Communications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T14387": {
+    "topic_id": "T14387",
+    "topic_name": "Environmental Engineering and Cultural Studies",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13514": {
+    "topic_id": "T13514",
+    "topic_name": "Experience-Based Knowledge Management",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13541": {
+    "topic_id": "T13541",
+    "topic_name": "IoT-based Control Systems",
+    "subfield_id": "1706",
+    "subfield_name": "Computer Science Applications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13567": {
+    "topic_id": "T13567",
+    "topic_name": "AI and Multimedia in Education",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13693": {
+    "topic_id": "T13693",
+    "topic_name": "Smart Systems and Machine Learning",
+    "subfield_id": "1705",
+    "subfield_name": "Computer Networks and Communications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13748": {
+    "topic_id": "T13748",
+    "topic_name": "Advanced Statistical Modeling Techniques",
+    "subfield_id": "1705",
+    "subfield_name": "Computer Networks and Communications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13836": {
+    "topic_id": "T13836",
+    "topic_name": "Educational Research and Pedagogy",
+    "subfield_id": "1705",
+    "subfield_name": "Computer Networks and Communications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13924": {
+    "topic_id": "T13924",
+    "topic_name": "Internet of Things and Social Network Interactions",
+    "subfield_id": "1705",
+    "subfield_name": "Computer Networks and Communications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T13964": {
+    "topic_id": "T13964",
+    "topic_name": "Educational Technology and Optimization",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T14064": {
+    "topic_id": "T14064",
+    "topic_name": "Organizational and Employee Performance",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T14100": {
+    "topic_id": "T14100",
+    "topic_name": "Scientific Research and Technology",
+    "subfield_id": "1706",
+    "subfield_name": "Computer Science Applications",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T14155": {
+    "topic_id": "T14155",
+    "topic_name": "Advanced Technology in Applications",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T14174": {
+    "topic_id": "T14174",
+    "topic_name": "Artificial Intelligence and Decision Support Systems",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T14175": {
+    "topic_id": "T14175",
+    "topic_name": "Intuitionistic Fuzzy Systems Applications",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T14413": {
+    "topic_id": "T14413",
+    "topic_name": "Advanced Technologies in Various Fields",
+    "subfield_id": "1702",
+    "subfield_name": "Artificial Intelligence",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  },
+  "T14431": {
+    "topic_id": "T14431",
+    "topic_name": "Diverse Research and Applications",
+    "subfield_id": "1710",
+    "subfield_name": "Information Systems",
+    "field_id": "17",
+    "field_name": "Computer Science"
+  }
+}

@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CS-PUB-TICKER // CA $COMP-SCI</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* Mobile-first (350px): 7 columns in micro-terminal density */
+    body {
+      background: #06080c;
+      color: #d8e1ee;
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+      font-size: 7.5px;
+      line-height: 1.25;
+      padding: 4px;
+      max-width: 100%;
+      overflow-x: hidden;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Slow scrolling ticker tape */
+    .tape-wrap {
+      overflow: hidden;
+      background: #0b0f17;
+      border: 1px solid #1b2434;
+      padding: 2px 0;
+      margin-bottom: 4px;
+      white-space: nowrap;
+    }
+    .tape {
+      display: inline-block;
+      padding-left: 20%;
+      animation: scroll 160s linear infinite;
+      font-size: 8px;
+      letter-spacing: 0.02em;
+    }
+    .tape:hover { animation-play-state: paused; }
+    .tape-item { margin-right: 16px; }
+    @keyframes scroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid #1b2434;
+      padding-bottom: 3px;
+      margin-bottom: 4px;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    h1 {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #f8fafc;
+    }
+    h1 span { color: #38bdf8; }
+    #status { font-size: 7.5px; color: #73849e; }
+
+    .bar {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 5px;
+    }
+    .btn-row {
+      display: flex;
+      gap: 2px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .sep { display: none; }
+
+    button {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      color: #73849e;
+      font-family: inherit;
+      font-size: 7.5px;
+      padding: 2px 4px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+    button:hover { border-color: #334155; color: #cbd5e1; }
+    button.active {
+      border-color: #38bdf8;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.1);
+      font-weight: 700;
+    }
+
+    input {
+      width: 100%;
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 8.5px;
+      padding: 3px 5px;
+      outline: none;
+    }
+    input:focus { border-color: #38bdf8; }
+
+    /* Fixed 7-column grid tuned to fit inside 342px inner width */
+    table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      background: #090d14;
+      border: 1px solid #1b2434;
+    }
+    th, td {
+      padding: 3px 2px;
+      border-bottom: 1px solid #141c29;
+      text-align: left;
+      vertical-align: middle;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    th {
+      background: #0f1520;
+      color: #64748b;
+      font-size: 7px;
+      font-weight: 600;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-bottom: 1px solid #243044;
+    }
+    th:hover { color: #cbd5e1; }
+    th.num, td.num { text-align: right; }
+
+    /* Mobile column widths: 46 + auto (~138) + 35 + 29 + 38 + 32 + 24 = 342px */
+    col.c-sym  { width: 46px; }
+    col.c-name { width: auto; }
+    col.c-cap  { width: 35px; }
+    col.c-pub  { width: 29px; }
+    col.c-chg  { width: 38px; }
+    col.c-yld  { width: 32px; }
+    col.c-pre  { width: 24px; }
+
+    .lbl-desk { display: none; }
+    .lbl-mob { display: inline; }
+
+    tr.row { cursor: pointer; }
+    tr.row:nth-child(even) { background: #0b1018; }
+    tr.row:hover { background: #131c2b; }
+
+    .sym {
+      font-weight: 700;
+      color: #38bdf8;
+      font-size: 7.5px;
+    }
+    .name-cell {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 8px;
+      color: #e2e8f0;
+    }
+    .parent-tag { display: none; }
+
+    .pos { color: #22c55e; }
+    .neg { color: #f43f5e; }
+    .flat { color: #64748b; }
+
+    .badge-none {
+      font-size: 6.5px;
+      color: #64748b;
+    }
+
+    .drawer { background: #070a10; }
+    .drawer td { white-space: normal; padding: 5px; }
+    .drawer-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+    .drawer h4 {
+      color: #38bdf8;
+      margin-bottom: 3px;
+      font-size: 8px;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid #162030;
+      padding-bottom: 2px;
+    }
+    .item { padding: 2px 0; border-bottom: 1px solid #101722; }
+    .item-title {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 8.5px;
+      color: #cbd5e1;
+      word-break: break-word;
+    }
+    .meta { color: #64748b; font-size: 7.5px; word-break: break-word; }
+
+    /* Desktop (>=768px): compact, readable 11px terminal layout */
+    @media (min-width: 768px) {
+      body {
+        font-size: 11px;
+        line-height: 1.35;
+        padding: 10px 14px;
+        max-width: 1440px;
+        margin: 0 auto;
+      }
+      .tape-wrap { padding: 4px 0; margin-bottom: 10px; }
+      .tape { font-size: 10px; letter-spacing: 0.03em; }
+      .tape-item { margin-right: 22px; }
+
+      header { padding-bottom: 6px; margin-bottom: 8px; }
+      h1 { font-size: 12px; letter-spacing: 0.08em; }
+      #status { font-size: 10px; }
+
+      .bar {
+        flex-direction: row;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 8px;
+      }
+      .sep {
+        display: inline-block;
+        width: 1px;
+        height: 18px;
+        background: #1b2434;
+        margin: 0 2px;
+      }
+      button { font-size: 10px; padding: 4px 8px; letter-spacing: 0.04em; }
+      input { flex: 1; min-width: 220px; font-size: 11px; padding: 4px 8px; }
+
+      table { table-layout: auto; }
+      col { width: auto !important; }
+      th, td { padding: 4px 8px; }
+      th { font-size: 10px; letter-spacing: 0.05em; }
+
+      .lbl-desk { display: inline; }
+      .lbl-mob { display: none; }
+
+      .sym { font-size: 11px; }
+      .name-cell { font-size: 11px; white-space: normal; }
+      .parent-tag {
+        display: inline;
+        font-family: ui-monospace, monospace;
+        font-size: 9.5px;
+        color: #5b6b84;
+        margin-left: 6px;
+      }
+      .badge-none {
+        display: inline-block;
+        font-size: 9px;
+        padding: 1px 4px;
+        border: 1px solid #293548;
+        background: #0c111a;
+      }
+
+      .drawer td { padding: 6px 8px; }
+      .drawer-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+      .drawer h4 { font-size: 10px; }
+      .item-title { font-size: 11px; }
+      .meta { font-size: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="tape-wrap">
+    <div class="tape" id="tape">INITIALIZING FEED...</div>
+  </div>
+
+  <header>
+    <h1>CS-PUB-TICKER <span>// CA $COMP-SCI</span></h1>
+    <div id="status">LOADING...</div>
+  </header>
+
+  <div class="bar">
+    <div class="btn-row">
+      <button data-lvl="field">1.FIELD</button>
+      <button data-lvl="subfield" class="active">2.SUBFIELD</button>
+      <button data-lvl="topic">3.TOPIC</button>
+      <span class="sep"></span>
+      <button data-fund="all" class="active">ALL</button>
+      <button data-fund="funded">FUNDED</button>
+      <button data-fund="unfunded">NO-NSERC</button>
+    </div>
+    <input id="search" type="text" placeholder="FILTER $ID / CLASSIFICATION / INST / PI / TITLE..." />
+  </div>
+
+  <table>
+    <colgroup>
+      <col class="c-sym" />
+      <col class="c-name" />
+      <col class="c-cap" />
+      <col class="c-pub" />
+      <col class="c-chg" />
+      <col class="c-yld" />
+      <col class="c-pre" />
+    </colgroup>
+    <thead>
+      <tr>
+        <th data-k="symbol">SYM</th>
+        <th data-k="name"><span class="lbl-desk">CLASSIFICATION</span><span class="lbl-mob">CLASS</span></th>
+        <th class="num" data-k="grantCap"><span class="lbl-desk">NSERC CAP</span><span class="lbl-mob">CAP</span></th>
+        <th class="num" data-k="pubVol"><span class="lbl-desk">PUBS</span><span class="lbl-mob">PUB</span></th>
+        <th class="num" data-k="shareShift">Q/Q</th>
+        <th class="num" data-k="yieldPer100k"><span class="lbl-desk">PUBS/YR/$100K</span><span class="lbl-mob">YLD</span></th>
+        <th class="num" data-k="preprintPct"><span class="lbl-desk">PREPRINT</span><span class="lbl-mob">PRE</span></th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+
+  <script>
+    let nserc = [], openalex = [];
+    let level = "subfield";     // "field" | "subfield" | "topic"
+    let fundFilter = "all";     // "all" | "funded" | "unfunded"
+    let sortKey = "pubVol";
+    let sortDir = -1;
+    let query = "";
+    const open = new Set();
+
+    const cad = n => n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `$${Math.round(n / 1e3)}K` : `$${Math.round(n)}`;
+
+    function keyFor(t, lvl) {
+      if (lvl === "field") return { id: t.field_id, name: t.field_name, parent: "FIELD" };
+      if (lvl === "subfield") return { id: t.subfield_id, name: t.subfield_name, parent: `$${t.field_id}` };
+      return { id: t.topic_id, name: t.topic_name, parent: `${t.subfield_name} ($${t.subfield_id})` };
+    }
+
+    function buildRows() {
+      const quarters = [...new Set(openalex.map(p => p.quarter).filter(Boolean))].sort();
+      const [qPrev, qCurr] = quarters.slice(-2);
+      const pubYears = new Set(openalex.map(p => p.year).filter(Boolean)).size || 1;
+
+      let totalCurr = 0;
+      let totalPrev = 0;
+      const map = {};
+
+      const ensure = (t) => {
+        const info = keyFor(t, level);
+        if (!info.id) return null;
+        if (!map[info.id]) {
+          map[info.id] = {
+            id: info.id,
+            symbol: `$${info.id}`,
+            name: info.name,
+            parent: info.parent,
+            grantCap: 0,
+            pubVol: 0,
+            curr: 0,
+            prev: 0,
+            preprints: 0,
+            grants: [],
+            papers: []
+          };
+        }
+        return map[info.id];
+      };
+
+      for (const g of nserc) {
+        const uniqueBuckets = new Map();
+        for (const t of (g.topics || [])) {
+          const r = ensure(t);
+          if (r) uniqueBuckets.set(r.id, r);
+        }
+        const share = uniqueBuckets.size ? (Number(g.amount) || 0) / uniqueBuckets.size : 0;
+        for (const r of uniqueBuckets.values()) {
+          r.grantCap += share;
+          r.grants.push(g);
+        }
+      }
+
+      for (const p of openalex) {
+        const uniqueBuckets = new Map();
+        for (const t of (p.topics || [])) {
+          const r = ensure(t);
+          if (r) uniqueBuckets.set(r.id, r);
+        }
+        if (!uniqueBuckets.size) continue;
+
+        if (p.quarter === qCurr) totalCurr++;
+        if (p.quarter === qPrev) totalPrev++;
+        const isPreprint = (p.type || "").toLowerCase() === "preprint";
+
+        for (const r of uniqueBuckets.values()) {
+          r.pubVol++;
+          if (isPreprint) r.preprints++;
+          if (p.quarter === qCurr) r.curr++;
+          if (p.quarter === qPrev) r.prev++;
+          r.papers.push(p);
+        }
+      }
+
+      return Object.values(map).map(r => {
+        const currShare = totalCurr > 0 ? r.curr / totalCurr : 0;
+        const prevShare = totalPrev > 0 ? r.prev / totalPrev : 0;
+        const shareShift = Math.round((currShare - prevShare) * 10000);
+        const yieldPer100k = r.grantCap > 0 ? (r.pubVol / pubYears) / (r.grantCap / 100000) : -1;
+        const preprintPct = r.pubVol > 0 ? Math.round((r.preprints / r.pubVol) * 100) : 0;
+        return { ...r, qPrev, qCurr, shareShift, yieldPer100k, preprintPct };
+      });
+    }
+
+    function updateTape(allRows) {
+      const movers = [...allRows]
+        .filter(r => r.pubVol >= 5)
+        .sort((a, b) => Math.abs(b.shareShift) - Math.abs(a.shareShift))
+        .slice(0, 14);
+
+      if (!movers.length) return;
+      document.getElementById("tape").innerHTML = movers.map(r => {
+        const cls = r.shareShift > 0 ? "pos" : r.shareShift < 0 ? "neg" : "flat";
+        const arrow = r.shareShift > 0 ? "▲" : r.shareShift < 0 ? "▼" : "•";
+        const sign = r.shareShift > 0 ? "+" : "";
+        return `<span class="tape-item"><b>${r.symbol}</b> ${r.name.slice(0, 24)} <span class="${cls}">${arrow}${sign}${r.shareShift}bps</span> (${r.pubVol})</span>`;
+      }).join("");
+    }
+
+    function render() {
+      document.querySelectorAll("[data-lvl]").forEach(b => {
+        b.classList.toggle("active", b.dataset.lvl === level);
+      });
+      document.querySelectorAll("[data-fund]").forEach(b => {
+        b.classList.toggle("active", b.dataset.fund === fundFilter);
+      });
+
+      const baseRows = buildRows();
+      updateTape(baseRows);
+
+      const q = query.toLowerCase();
+      const rows = baseRows
+        .filter(r => fundFilter === "all" || (fundFilter === "funded" ? r.grantCap > 0 : r.grantCap === 0))
+        .filter(r => !q || r.symbol.toLowerCase().includes(q) || r.name.toLowerCase().includes(q)
+          || r.parent.toLowerCase().includes(q)
+          || r.grants.some(g => (g.title + g.pi + (g.institution || "")).toLowerCase().includes(q))
+          || r.papers.some(p => (p.title + (p.institutions || []).join(" ")).toLowerCase().includes(q)))
+        .sort((a, b) => (typeof a[sortKey] === "string"
+          ? a[sortKey].localeCompare(b[sortKey])
+          : a[sortKey] - b[sortKey]) * sortDir);
+
+      const qs = [...new Set(openalex.map(p => p.quarter).filter(Boolean))].sort().slice(-2);
+      document.getElementById("status").textContent =
+        `${rows.length} TKRS · ${nserc.length} GRT · ${openalex.length} PUB · ${qs.join("→")}`;
+
+      const tbody = document.getElementById("tbody");
+      tbody.innerHTML = "";
+
+      for (const r of rows) {
+        const tr = document.createElement("tr");
+        tr.className = "row";
+        const cls = r.shareShift > 0 ? "pos" : r.shareShift < 0 ? "neg" : "flat";
+        const arrow = r.shareShift > 0 ? "▲" : r.shareShift < 0 ? "▼" : "·";
+        const shiftTxt = `${arrow}${r.shareShift > 0 ? "+" : ""}${r.shareShift}<span class="lbl-desk"> bps</span>`;
+        const capTxt = r.grantCap > 0 ? cad(r.grantCap) : `<span class="flat">$0</span>`;
+        const yieldTxt = r.grantCap > 0
+          ? r.yieldPer100k.toFixed(1)
+          : `<span class="badge-none"><span class="lbl-desk">NO NSERC</span><span class="lbl-mob">—</span></span>`;
+
+        tr.innerHTML = `
+          <td class="sym">${open.has(r.id) ? "▾" : "▸"}${r.symbol}</td>
+          <td class="name-cell" title="${r.name}">${r.name}<span class="parent-tag">${r.parent}</span></td>
+          <td class="num">${capTxt}</td>
+          <td class="num">${r.pubVol}</td>
+          <td class="num ${cls}">${shiftTxt}</td>
+          <td class="num">${yieldTxt}</td>
+          <td class="num">${r.preprintPct}%</td>
+        `;
+
+        tr.onclick = () => {
+          open.has(r.id) ? open.delete(r.id) : open.add(r.id);
+          render();
+        };
+        tbody.appendChild(tr);
+
+        if (open.has(r.id)) {
+          const dr = document.createElement("tr");
+          dr.className = "drawer";
+          dr.innerHTML = `
+            <td colspan="7">
+              <div class="drawer-grid">
+                <div>
+                  <h4>NSERC GRANTS (${r.grants.length})</h4>
+                  ${r.grants.slice(0, 8).map(g => `
+                    <div class="item">
+                      <div class="item-title">${g.title}</div>
+                      <div class="meta">${g.pi} · ${g.institution || "CA"} · ${cad(g.amount)} · ${g.quarter}</div>
+                    </div>`).join("") || "<div class='meta'>NO NSERC AWARDS MAPPED</div>"}
+                </div>
+                <div>
+                  <h4>OPENALEX PUBS (${r.papers.length} · ${r.qPrev || ""}:${r.prev} → ${r.qCurr || ""}:${r.curr})</h4>
+                  ${r.papers.slice(0, 8).map(p => `
+                    <div class="item">
+                      <div class="item-title">${p.title}</div>
+                      <div class="meta">${(p.institutions || []).join(", ") || (p.authors || []).join(", ")} · ${p.quarter} · ${(p.type || "article").toUpperCase()}</div>
+                    </div>`).join("") || "<div class='meta'>NONE</div>"}
+                </div>
+              </div>
+            </td>
+          `;
+          tbody.appendChild(dr);
+        }
+      }
+    }
+
+    document.querySelectorAll("[data-lvl]").forEach(b => {
+      b.onclick = () => { level = b.dataset.lvl; open.clear(); render(); };
+    });
+    document.querySelectorAll("[data-fund]").forEach(b => {
+      b.onclick = () => { fundFilter = b.dataset.fund; open.clear(); render(); };
+    });
+    document.getElementById("search").oninput = e => { query = e.target.value; render(); };
+    document.querySelectorAll("th[data-k]").forEach(th => {
+      th.onclick = () => {
+        const k = th.dataset.k;
+        sortDir = sortKey === k ? -sortDir : (k === "symbol" || k === "name" ? 1 : -1);
+        sortKey = k;
+        render();
+      };
+    });
+
+    Promise.all([fetch("data/nserc.json"), fetch("data/openalex.json")])
+      .then(async ([a, b]) => {
+        if (!a.ok || !b.ok) throw new Error("MISSING JSON FILES IN DATA/");
+        nserc = await a.json();
+        openalex = await b.json();
+        render();
+      })
+      .catch(err => {
+        document.getElementById("status").textContent = `ERR: ${err.message}`;
+      });
+  </script>
+</body>
+</html>
