@@ -24,6 +24,11 @@ def get_col(row: dict, *candidates: str, default: str = "") -> str:
     return default
 
 
+def parse_year(val: str) -> int | None:
+    digits = "".join(ch for ch in val if ch.isdigit())
+    return int(digits[:4]) if len(digits) >= 4 else None
+
+
 def classify_grants(records: List[dict], taxonomy: Dict[str, dict]) -> None:
     valid_ids = sorted(taxonomy.keys())
     by_subfield: Dict[str, List[str]] = {}
@@ -118,7 +123,8 @@ def process_nserc():
         taxonomy = json.load(f)
 
     os.makedirs(os.path.dirname(NSERC_OUTPUT_FILE), exist_ok=True)
-    grants = []
+    grouped: Dict[str, dict] = {}
+    raw_row_count = 0
     csv_files = sorted(glob.glob(NSERC_INPUT_PATTERN))
 
     if not csv_files:
@@ -151,32 +157,96 @@ def process_nserc():
                 if not is_cs:
                     continue
 
+                raw_row_count += 1
                 title = get_col(row, "ApplicationTitle")
                 summary = get_col(row, "ApplicationSummary")
                 keywords = get_col(row, "Keywords")
+                program = get_col(row, "ProgramNameEN", "ProgramEN", "ProgramID")
                 amount_raw = get_col(row, "AwardAmount", default="0").replace("$", "").replace(",", "")
                 amount = float(amount_raw) if amount_raw else 0.0
+
                 fy_raw = get_col(row, "FiscalYear-Exercice financier", default="2025")
-                fy = int(fy_raw[:4]) if fy_raw else 2025
+                fy = parse_year(fy_raw) or 2025
+
+                # Capture explicit award start/end columns if present in the CSV
+                explicit_start = parse_year(get_col(row, "AwardStartDate", "StartDate", "CompetitionYear-Année de concours"))
+                explicit_end = parse_year(get_col(row, "AwardEndDate", "EndDate"))
+
                 pi = get_col(row, "Name-Nom", default="Unknown")
-                grant_id = get_col(row, "ApplicationID", default=f"G-{fy}-{len(grants)}")
+                app_id = get_col(row, "ApplicationID")
+                group_key = app_id if app_id else f"FALLBACK::{pi}::{inst}::{title[:80]}"
 
-                grants.append({
-                    "id": grant_id,
-                    "title": title,
-                    "amount": amount,
-                    "pi": pi,
-                    "institution": inst,
-                    "quarter": f"{fy}-Q2",
-                    "_context": f"{summary}\nKeywords: {keywords}".strip(),
-                })
+                context = f"{summary}\nKeywords: {keywords}".strip()
 
-    print(f"Found {len(grants)} Canadian CS grant rows. Mapping to OpenAlex Topics...", flush=True)
+                if group_key not in grouped:
+                    grouped[group_key] = {
+                        "id": app_id or f"G-{fy}-{len(grouped)}",
+                        "title": title,
+                        "pi": pi,
+                        "institution": inst,
+                        "program": program,
+                        "amount": 0.0,
+                        "fy_amounts": {},
+                        "explicit_starts": [],
+                        "explicit_ends": [],
+                        "_context": context,
+                    }
+
+                entry = grouped[group_key]
+                entry["amount"] += amount
+                entry["fy_amounts"][fy] = round(entry["fy_amounts"].get(fy, 0.0) + amount, 2)
+
+                if explicit_start:
+                    entry["explicit_starts"].append(explicit_start)
+                if explicit_end:
+                    entry["explicit_ends"].append(explicit_end)
+                if len(context) > len(entry["_context"]):
+                    entry["_context"] = context
+                if not entry["program"] and program:
+                    entry["program"] = program
+
+    grants = []
+    for entry in grouped.values():
+        fys = sorted(entry["fy_amounts"].keys())
+        start_fy = min([*fys, *entry["explicit_starts"]])
+        end_fy = max([*fys, *entry["explicit_ends"]])
+        duration_years = (end_fy - start_fy) + 1
+
+        # NSERC FY runs Apr 1 (FY-Q2) through Mar 31 ((FY+1)-Q1)
+        start_quarter = f"{start_fy}-Q2"
+        end_quarter = f"{end_fy + 1}-Q1"
+
+        grants.append({
+            "id": entry["id"],
+            "title": entry["title"],
+            "amount": round(entry["amount"], 2),
+            "pi": entry["pi"],
+            "institution": entry["institution"],
+            "program": entry["program"],
+            "quarter": start_quarter,          # backward-compatible with existing UI
+            "start_quarter": start_quarter,
+            "end_quarter": end_quarter,
+            "start_fy": start_fy,
+            "end_fy": end_fy,
+            "duration_years": duration_years,
+            "payments": [
+                {"fy": fy, "quarter": f"{fy}-Q2", "amount": amt}
+                for fy, amt in sorted(entry["fy_amounts"].items())
+            ],
+            "_context": entry["_context"],
+        })
+
+    grants.sort(key=lambda g: (g["start_fy"], -g["amount"]))
+    print(
+        f"Consolidated {raw_row_count} expenditure rows into {len(grants)} unique grants. "
+        "Mapping to OpenAlex Topics...",
+        flush=True,
+    )
     classify_grants(grants, taxonomy)
 
     with open(NSERC_OUTPUT_FILE, "w", encoding="utf-8") as out:
         json.dump(grants, out, indent=2, ensure_ascii=False)
-    print(f"Saved {len(grants)} Canadian CS grants to {NSERC_OUTPUT_FILE}", flush=True)
+    print(f"Saved {len(grants)} unique Canadian CS grants to {NSERC_OUTPUT_FILE}", flush=True)
 
 
 if __name__ == "__main__":

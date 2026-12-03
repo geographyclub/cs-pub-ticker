@@ -7,7 +7,7 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    /* Mobile-first (350px): 6-column stacked-cell terminal density */
+    /* Mobile-first (350px): 7-column stacked-cell terminal density */
     body {
       background: #06080c;
       color: #d8e1ee;
@@ -126,8 +126,14 @@
       background: rgba(56, 189, 248, 0.1);
       font-weight: 700;
     }
+    button.active-amber {
+      border-color: #f59e0b;
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.12);
+      font-weight: 700;
+    }
 
-    /* Fixed 6-column grid tuned for 340px inner width */
+    /* Fixed 7-column grid tuned for 340px inner width */
     table {
       width: 100%;
       table-layout: fixed;
@@ -136,7 +142,7 @@
       border: 1px solid #1b2434;
     }
     th, td {
-      padding: 4px 3px;
+      padding: 4px 2.5px;
       border-bottom: 1px solid #141c29;
       text-align: left;
       vertical-align: middle;
@@ -147,7 +153,7 @@
     th {
       background: #0f1520;
       color: #64748b;
-      font-size: 7.5px;
+      font-size: 7px;
       font-weight: 600;
       text-transform: uppercase;
       cursor: pointer;
@@ -157,13 +163,14 @@
     th:hover { color: #cbd5e1; }
     th.num, td.num { text-align: right; }
 
-    /* Mobile column widths: 50 + auto (~120) + 46 + 48 + 46 + 30 = 340px */
-    col.c-sym  { width: 50px; }
+    /* Mobile column widths: 58 + auto + 42 + 40 + 42 + 32 + 32 = 340px */
+    col.c-sym  { width: 58px; }
     col.c-name { width: auto; }
-    col.c-cap  { width: 46px; }
-    col.c-pub  { width: 48px; }
-    col.c-chg  { width: 46px; }
-    col.c-pre  { width: 30px; }
+    col.c-cap  { width: 42px; }
+    col.c-pub  { width: 40px; }
+    col.c-chg  { width: 42px; }
+    col.c-pre  { width: 32px; }
+    col.c-fwd  { width: 32px; }
 
     .lbl-desk { display: none; }
     .lbl-mob { display: inline; }
@@ -189,11 +196,12 @@
     .sym {
       font-weight: 700;
       color: #38bdf8;
-      font-size: 8.5px;
+      font-size: 7.5px;
+      letter-spacing: -0.02em;
     }
     .name-cell {
       font-family: system-ui, -apple-system, sans-serif;
-      font-size: 9px;
+      font-size: 8.8px;
       line-height: 1.25;
       color: #e2e8f0;
       white-space: normal;
@@ -219,7 +227,7 @@
       z-index: 1;
     }
     .sub {
-      font-size: 7.5px;
+      font-size: 7px;
       color: #73849e;
       position: relative;
       z-index: 1;
@@ -240,6 +248,7 @@
 
     .pos { color: #22c55e; }
     .neg { color: #f43f5e; }
+    .warn { color: #fbbf24; }
     .flat { color: #64748b; }
 
     /* Expanded Drawer */
@@ -422,7 +431,7 @@
       background: rgba(56, 189, 248, 0.45);
     }
 
-    /* Desktop (>=768px): crisp 11px terminal layout */
+    /* Desktop (>=768px): crisp 11px terminal layout with locked column widths */
     @media (min-width: 768px) {
       body {
         font-size: 11px;
@@ -451,8 +460,15 @@
       }
       button { font-size: 10px; padding: 4px 8px; letter-spacing: 0.04em; }
 
-      table { table-layout: auto; }
-      col { width: auto !important; }
+      table { table-layout: fixed; }
+      col.c-sym  { width: 96px; }
+      col.c-name { width: auto; }
+      col.c-cap  { width: 105px; }
+      col.c-pub  { width: 90px; }
+      col.c-chg  { width: 95px; }
+      col.c-pre  { width: 85px; }
+      col.c-fwd  { width: 80px; }
+
       th, td { padding: 5px 10px; }
       th { font-size: 10px; letter-spacing: 0.05em; }
       .th-sub { font-size: 8.5px; }
@@ -460,7 +476,7 @@
       .lbl-desk { display: inline; }
       .lbl-mob { display: none; }
 
-      .sym { font-size: 11px; }
+      .sym { font-size: 11px; letter-spacing: 0; }
       .name-cell { font-size: 11.5px; line-height: 1.3; }
       .parent-tag {
         display: inline;
@@ -468,6 +484,10 @@
         font-size: 9.5px;
         color: #5b6b84;
         margin-left: 6px;
+      }
+      .parent-tag::before {
+        content: "· ";
+        color: #334155;
       }
 
       .sub { font-size: 9.5px; }
@@ -511,6 +531,8 @@
       <span class="sep" aria-hidden="true"></span>
       <button data-fund="funded" class="active">FUNDED</button>
       <button data-fund="unfunded" class="active">NO-NSERC</button>
+      <span class="sep" aria-hidden="true"></span>
+      <button id="btn-breakout" title="Filter to high-momentum / high-runway emerging topics">BREAKOUTS</button>
     </div>
   </div>
 
@@ -522,15 +544,16 @@
       <col class="c-pub" />
       <col class="c-chg" />
       <col class="c-pre" />
+      <col class="c-fwd" />
     </colgroup>
     <thead>
       <tr>
         <th data-k="symbol" id="th-symbol">SYM</th>
         <th data-k="name" id="th-name"><span class="lbl-desk">CLASSIFICATION</span><span class="lbl-mob">CLASS</span></th>
-        <th class="num" data-pair="grantCap,yieldPer100k" id="th-cap">
+        <th class="num" data-pair="grantCap,activeRunway" id="th-cap">
           <div class="th-stack">
             <span id="lbl-grantCap"><span class="lbl-desk">NSERC CAP</span><span class="lbl-mob">CAP</span></span>
-            <span class="th-sub" id="lbl-yieldPer100k"><span class="lbl-desk">PUBS/YR/$100K</span><span class="lbl-mob">YLD</span></span>
+            <span class="th-sub" id="lbl-activeRunway"><span class="lbl-desk">ACTIVE RNWY</span><span class="lbl-mob">RNWY</span></span>
           </div>
         </th>
         <th class="num" data-pair="pubVol,pubShare" id="th-pub">
@@ -539,8 +562,24 @@
             <span class="th-sub" id="lbl-pubShare">% SHARE</span>
           </div>
         </th>
-        <th class="num" data-k="shareShift" id="th-shareShift">Q/Q</th>
-        <th class="num" data-k="preprintPct" id="th-preprintPct"><span class="lbl-desk">PREPRINT</span><span class="lbl-mob">PRE</span></th>
+        <th class="num" data-pair="shareShift,shareAccel" id="th-chg">
+          <div class="th-stack">
+            <span id="lbl-shareShift">Q/Q</span>
+            <span class="th-sub" id="lbl-shareAccel">ACCEL</span>
+          </div>
+        </th>
+        <th class="num" data-pair="recentPrePct,preSurge" id="th-pre">
+          <div class="th-stack">
+            <span id="lbl-recentPrePct"><span class="lbl-desk">REC PRE</span><span class="lbl-mob">PRE</span></span>
+            <span class="th-sub" id="lbl-preSurge"><span class="lbl-desk">SURGE</span><span class="lbl-mob">SRG</span></span>
+          </div>
+        </th>
+        <th class="num" data-pair="forecastScore,fwciRecent" id="th-fwd">
+          <div class="th-stack">
+            <span id="lbl-forecastScore"><span class="lbl-desk">FWD IDX</span><span class="lbl-mob">FWD</span></span>
+            <span class="th-sub" id="lbl-fwciRecent">FWCI</span>
+          </div>
+        </th>
       </tr>
     </thead>
     <tbody id="tbody"></tbody>
@@ -557,11 +596,12 @@
   </div>
 
   <script>
-    let nserc = [], openalex = [];
+    let nserc = [], openalex = [], oaForecasts = {};
     let level = "topic";        // "field" | "subfield" | "topic"
     let topicScope = "primary"; // "primary" | "all"
     let showFunded = true;
     let showUnfunded = true;
+    let onlyBreakouts = false;
     let sortKey = "pubVol";
     let sortDir = -1;
 
@@ -589,6 +629,45 @@
 
     const cad = n => n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `$${Math.round(n / 1e3)}K` : `$${Math.round(n)}`;
 
+    // Convert "YYYY-Qn" to linear quarter index for exact grant duration / runway math
+    function quarterIndex(qStr) {
+      const m = /^(\d{4})-Q([1-4])$/.exec(String(qStr || "").trim());
+      return m ? (Number(m[1]) * 4 + (Number(m[2]) - 1)) : null;
+    }
+
+    // Compute unspent/remaining NSERC capital from observed start_quarter -> end_quarter (or payment schedule)
+    function grantRemainingAmount(g, refQIdx) {
+      const total = Number(g.amount) || 0;
+      if (!total) return 0;
+
+      const sIdx = quarterIndex(g.start_quarter || g.quarter);
+      const eIdx = quarterIndex(g.end_quarter);
+
+      if (sIdx !== null && eIdx !== null && eIdx >= sIdx && refQIdx !== null) {
+        if (refQIdx < sIdx) return total;
+        if (refQIdx > eIdx) return 0;
+        const totalQuarters = (eIdx - sIdx) + 1;
+        const remainingQuarters = (eIdx - refQIdx) + 1;
+        return total * (remainingQuarters / totalQuarters);
+      }
+
+      // Fallback if only payment tranches exist
+      if (Array.isArray(g.payments) && g.payments.length && refQIdx !== null) {
+        let rem = 0;
+        for (const pay of g.payments) {
+          const pStart = quarterIndex(pay.quarter || `${pay.fy}-Q2`);
+          if (pStart === null) continue;
+          const pEnd = pStart + 3; // 1 fiscal year = 4 quarters
+          const amt = Number(pay.amount) || 0;
+          if (refQIdx < pStart) rem += amt;
+          else if (refQIdx <= pEnd) rem += amt * ((pEnd - refQIdx + 1) / 4);
+        }
+        return rem;
+      }
+
+      return 0;
+    }
+
     function paperUrl(p) {
       if (p.doi) return p.doi.startsWith("http") ? p.doi : `https://doi.org/${p.doi}`;
       if (p.id) return p.id.startsWith("http") ? p.id : `https://openalex.org/${p.id}`;
@@ -596,10 +675,14 @@
     }
 
     function renderGrantItem(g) {
+      const span = g.start_quarter && g.end_quarter && g.start_quarter !== g.end_quarter
+        ? `${g.start_quarter}→${g.end_quarter} (${g.duration_years || 1}Y)`
+        : (g.quarter || "");
+      const prog = g.program ? ` · ${g.program}` : "";
       return `
         <div class="item">
           <div class="item-title">${g.title}</div>
-          <div class="meta">${g.pi} · ${g.institution || "CA"} · ${cad(g.amount)} · ${g.quarter}</div>
+          <div class="meta">${g.pi} · ${g.institution || "CA"} · ${cad(g.amount)} · ${span}${prog}</div>
         </div>`;
     }
 
@@ -608,10 +691,12 @@
       const titleHtml = url
         ? `<a class="item-link" href="${url}" target="_blank" rel="noopener noreferrer">${p.title}<span class="link-arrow">↗</span></a>`
         : p.title;
+      const typeLabel = p.is_preprint ? "PREPRINT" : (p.type || "article").toUpperCase();
+      const fwciTag = typeof p.fwci === "number" ? ` · FWCI ${p.fwci.toFixed(1)}` : "";
       return `
         <div class="item">
           <div class="item-title">${titleHtml}</div>
-          <div class="meta">${(p.institutions || []).join(", ") || (p.authors || []).join(", ")} · ${p.quarter} · ${(p.type || "article").toUpperCase()}</div>
+          <div class="meta">${(p.institutions || []).join(", ") || (p.authors || []).join(", ")} · ${p.quarter} · ${typeLabel}${fwciTag}</div>
         </div>`;
     }
 
@@ -692,13 +777,19 @@
       if (cachedKey === cacheId && cachedBaseRows.length) return cachedBaseRows;
 
       const quarters = [...new Set(openalex.map(p => p.quarter).filter(Boolean))].sort();
-      const [qPrev, qCurr] = quarters.slice(-2);
-      quarterRange = [qPrev, qCurr].filter(Boolean).join("→");
+      const [qPrev2, qPrev, qCurr] = quarters.slice(-3).length === 3
+        ? quarters.slice(-3)
+        : [quarters[0], quarters[0], quarters[quarters.length - 1]];
+      const recentQs = new Set(quarters.slice(-2));
+      const refQIdx = quarterIndex(qCurr);
+
+      quarterRange = [quarters[quarters.length - 2], qCurr].filter(Boolean).join("→");
       const pubYears = new Set(openalex.map(p => p.year).filter(Boolean)).size || 1;
 
+      const qTotals = {};
+      for (const q of quarters) qTotals[q] = 0;
+
       let totalPubs = 0;
-      let totalCurr = 0;
-      let totalPrev = 0;
       const map = {};
 
       const ensure = (t) => {
@@ -711,10 +802,17 @@
             name: info.name,
             parent: info.parent,
             grantCap: 0,
+            activeRunway: 0,
             pubVol: 0,
-            curr: 0,
-            prev: 0,
+            primaryMentions: 0,
+            totalMentions: 0,
+            qCounts: {},
             preprints: 0,
+            recentPubs: 0,
+            recentPreprints: 0,
+            basePubs: 0,
+            basePreprints: 0,
+            recentFwci: [],
             grants: [],
             papers: []
           };
@@ -728,50 +826,114 @@
           const r = ensure(t);
           if (r) uniqueBuckets.set(r.id, r);
         }
-        const share = uniqueBuckets.size ? (Number(g.amount) || 0) / uniqueBuckets.size : 0;
+        const div = uniqueBuckets.size || 1;
+        const share = (Number(g.amount) || 0) / div;
+        const remShare = grantRemainingAmount(g, refQIdx) / div;
+
         for (const r of uniqueBuckets.values()) {
           r.grantCap += share;
+          r.activeRunway += remShare;
           r.grants.push(g);
         }
       }
 
       for (const p of openalex) {
+        const allTopics = p.topics || [];
+        const scopedTopics = topicsFor(p);
         const uniqueBuckets = new Map();
-        for (const t of topicsFor(p)) {
+        for (const t of scopedTopics) {
           const r = ensure(t);
           if (r) uniqueBuckets.set(r.id, r);
         }
         if (!uniqueBuckets.size) continue;
 
         totalPubs++;
-        if (p.quarter === qCurr) totalCurr++;
-        if (p.quarter === qPrev) totalPrev++;
-        const isPreprint = (p.type || "").toLowerCase() === "preprint";
+        if (p.quarter && qTotals[p.quarter] !== undefined) qTotals[p.quarter]++;
+
+        const isPreprint = Boolean(p.is_preprint) || (p.type || "").toLowerCase() === "preprint";
+        const isRecent = recentQs.has(p.quarter);
+        const fwci = typeof p.fwci === "number" ? p.fwci : null;
+        const primaryTopicId = allTopics[0]?.topic_id;
 
         for (const r of uniqueBuckets.values()) {
           r.pubVol++;
+          r.totalMentions++;
+          if (level === "topic" && r.id === primaryTopicId) r.primaryMentions++;
+          if (p.quarter) r.qCounts[p.quarter] = (r.qCounts[p.quarter] || 0) + 1;
+
           if (isPreprint) r.preprints++;
-          if (p.quarter === qCurr) r.curr++;
-          if (p.quarter === qPrev) r.prev++;
+          if (isRecent) {
+            r.recentPubs++;
+            if (isPreprint) r.recentPreprints++;
+            if (fwci !== null) r.recentFwci.push(fwci);
+          } else {
+            r.basePubs++;
+            if (isPreprint) r.basePreprints++;
+          }
           r.papers.push(p);
         }
       }
 
       cachedBaseRows = Object.values(map).map(r => {
+        const curr = r.qCounts[qCurr] || 0;
+        const prev = r.qCounts[qPrev] || 0;
+        const prev2 = r.qCounts[qPrev2] || 0;
+
         const pubShare = totalPubs > 0 ? (r.pubVol / totalPubs) * 100 : 0;
-        const currShare = totalCurr > 0 ? r.curr / totalCurr : 0;
-        const prevShare = totalPrev > 0 ? r.prev / totalPrev : 0;
-        const shareShift = Math.round((currShare - prevShare) * 10000);
+        const sCurr = qTotals[qCurr] > 0 ? curr / qTotals[qCurr] : 0;
+        const sPrev = qTotals[qPrev] > 0 ? prev / qTotals[qPrev] : 0;
+        const sPrev2 = qTotals[qPrev2] > 0 ? prev2 / qTotals[qPrev2] : sPrev;
+
+        const velCurr = sCurr - sPrev;
+        const velPrev = sPrev - sPrev2;
+        const shareShift = Math.round(velCurr * 10000);
+        const shareAccel = Math.round((velCurr - velPrev) * 10000);
+
         const yieldPer100k = r.grantCap > 0 ? (r.pubVol / pubYears) / (r.grantCap / 100000) : -1;
         const preprintPct = r.pubVol > 0 ? Math.round((r.preprints / r.pubVol) * 100) : 0;
+
+        const pre = level === "topic" ? oaForecasts[r.id] : null;
+        const recentPreRate = r.recentPubs > 0 ? (r.recentPreprints / r.recentPubs) : 0;
+        const basePreRate = r.basePubs > 0 ? (r.basePreprints / r.basePubs) : recentPreRate;
+
+        const recentPrePct = pre ? Math.round(pre.recent_preprint_pct) : Math.round(recentPreRate * 100);
+        const preSurge = pre ? Math.round(pre.preprint_surge_pct) : Math.round((recentPreRate - basePreRate) * 100);
+
+        const fwciRecent = pre
+          ? pre.fwci_recent
+          : (r.recentFwci.length ? +(r.recentFwci.reduce((a, b) => a + b, 0) / r.recentFwci.length).toFixed(2) : 0);
+
+        const diffusionRatio = pre
+          ? pre.diffusion_ratio
+          : (r.totalMentions > 0 ? +((r.totalMentions - r.primaryMentions) / r.totalMentions).toFixed(2) : 0);
+
+        const baseSignal = pre
+          ? pre.forecast_score
+          : Math.min(1, r.recentPubs / 5) * (
+              recentPreRate * 35 +
+              Math.max(preSurge, -20) * 0.6 +
+              shareAccel * 0.25 +
+              diffusionRatio * 20
+            );
+        const runwayBoost = r.activeRunway > 0 ? Math.min(15, Math.log10(1 + r.activeRunway / 50000) * 8) : 0;
+        const forecastScore = +(baseSignal + runwayBoost).toFixed(1);
+
         return {
           ...r,
           qPrev,
           qCurr,
+          curr,
+          prev,
           pubShare,
           shareShift,
+          shareAccel,
           yieldPer100k,
           preprintPct,
+          recentPrePct,
+          preSurge,
+          fwciRecent,
+          diffusionRatio,
+          forecastScore,
           _sortedGrants: null,
           _sortedPapers: null
         };
@@ -816,7 +978,7 @@
         const cls = r.shareShift > 0 ? "pos" : r.shareShift < 0 ? "neg" : "flat";
         const arrow = r.shareShift > 0 ? "▲" : r.shareShift < 0 ? "▼" : "•";
         const sign = r.shareShift > 0 ? "+" : "";
-        return `<span class="tape-item" data-jump="${r.id}"><b>${r.symbol}</b> <span class="tape-name">${r.name}</span> <span class="${cls}">${arrow}${sign}${r.shareShift}bps</span> <span class="flat">(${r.pubShare.toFixed(1)}%)</span></span>`;
+        return `<span class="tape-item" data-jump="${r.id}"><b>${r.symbol}</b> <span class="tape-name">${r.name}</span> <span class="${cls}">${arrow}${sign}${r.shareShift}bps</span> <span class="warn">FWD:${r.forecastScore.toFixed(0)}</span></span>`;
       }).join("");
 
       clearTimeout(tapeSwapTimeout);
@@ -843,7 +1005,7 @@
     }
 
     function updateTapePool(visibleRows) {
-      const active = visibleRows.filter(r => r.pubVol >= 3);
+      const active = visibleRows.filter(r => r.pubVol >= 3 || r.activeRunway > 0);
       tapePool = active.length ? active : visibleRows;
       renderTapeBatch(false);
     }
@@ -862,7 +1024,7 @@
       const dr = document.createElement("tr");
       dr.className = "drawer";
       dr.innerHTML = `
-        <td colspan="6">
+        <td colspan="7">
           <div class="drawer-grid">
             <div>
               <div class="drawer-head">
@@ -898,7 +1060,10 @@
       if (!tr) return;
       tr.classList.toggle("is-open", isOpen);
       const symCell = tr.firstElementChild;
-      if (symCell) symCell.firstChild.nodeValue = isOpen ? "▾" : "▸";
+      if (symCell) {
+        const sym = symCell.dataset.sym || symCell.textContent.replace(/^[▾▸]/, "");
+        symCell.textContent = `${isOpen ? "▾" : "▸"}${sym}`;
+      }
     }
 
     // In-place drawer toggle: avoids rebuilding the entire table on row clicks
@@ -941,11 +1106,13 @@
       });
       document.querySelector('[data-fund="funded"]').classList.toggle("active", showFunded);
       document.querySelector('[data-fund="unfunded"]').classList.toggle("active", showUnfunded);
+      document.getElementById("btn-breakout").classList.toggle("active-amber", onlyBreakouts);
       updateSortIndicators();
 
       const baseRows = getBaseRows();
       const rows = baseRows
         .filter(r => (r.grantCap > 0 && showFunded) || (r.grantCap === 0 && showUnfunded))
+        .filter(r => !onlyBreakouts || (r.forecastScore >= 12 && (r.shareAccel > 0 || r.preSurge > 0 || r.activeRunway > 0)))
         .sort((a, b) => (typeof a[sortKey] === "string"
           ? a[sortKey].localeCompare(b[sortKey])
           : a[sortKey] - b[sortKey]) * sortDir);
@@ -972,17 +1139,27 @@
         const arrow = r.shareShift > 0 ? "▲" : r.shareShift < 0 ? "▼" : "·";
         const shiftTxt = `${arrow}${r.shareShift > 0 ? "+" : ""}${r.shareShift}<span class="lbl-desk"> bps</span>`;
 
+        const accCls = r.shareAccel > 0 ? "pos" : r.shareAccel < 0 ? "neg" : "flat";
+        const accTxt = `${r.shareAccel > 0 ? "+" : ""}${r.shareAccel}`;
+
         const capPri = r.grantCap > 0 ? cad(r.grantCap) : `<span class="flat">$0</span>`;
-        const yldSub = r.grantCap > 0 ? `${r.yieldPer100k.toFixed(1)}<span class="lbl-desk">/100k</span>` : `NO NSERC`;
+        const rnwySub = r.activeRunway > 0
+          ? `<span class="pos">${cad(r.activeRunway)}</span>`
+          : (r.grantCap > 0 ? `ENDED` : `NO NSERC`);
+
+        const srgCls = r.preSurge > 0 ? "pos" : r.preSurge < 0 ? "neg" : "flat";
+        const srgTxt = `${r.preSurge > 0 ? "+" : ""}${r.preSurge}%`;
+
+        const fwdCls = r.forecastScore >= 18 ? "warn" : r.forecastScore >= 10 ? "pos" : "flat";
         const barPct = Math.round((r.pubVol / maxPubs) * 100);
 
         tr.innerHTML = `
-          <td class="sym">${isOpen ? "▾" : "▸"}${r.symbol}</td>
+          <td class="sym" data-sym="${r.symbol}">${isOpen ? "▾" : "▸"}${r.symbol}</td>
           <td class="name-cell">${r.name}<span class="parent-tag">${r.parent}</span></td>
           <td class="num">
             <div class="cell-stack">
               <span class="pri">${capPri}</span>
-              <span class="sub">${yldSub}</span>
+              <span class="sub">${rnwySub}</span>
             </div>
           </td>
           <td class="num depth-cell">
@@ -992,8 +1169,24 @@
               <span class="sub">${r.pubShare.toFixed(1)}%</span>
             </div>
           </td>
-          <td class="num ${cls}">${shiftTxt}</td>
-          <td class="num">${r.preprintPct}%</td>
+          <td class="num">
+            <div class="cell-stack">
+              <span class="pri ${cls}">${shiftTxt}</span>
+              <span class="sub ${accCls}">${accTxt}</span>
+            </div>
+          </td>
+          <td class="num">
+            <div class="cell-stack">
+              <span class="pri">${r.recentPrePct}%</span>
+              <span class="sub ${srgCls}">${srgTxt}</span>
+            </div>
+          </td>
+          <td class="num">
+            <div class="cell-stack">
+              <span class="pri ${fwdCls}">${r.forecastScore.toFixed(1)}</span>
+              <span class="sub">${r.fwciRecent ? r.fwciRecent.toFixed(1) : "—"}</span>
+            </div>
+          </td>
         `;
 
         tr.onclick = () => toggleDrawerInPlace(tr, r);
@@ -1050,6 +1243,15 @@
       openId = null;
       render();
     };
+    document.getElementById("btn-breakout").onclick = () => {
+      onlyBreakouts = !onlyBreakouts;
+      if (onlyBreakouts && sortKey === "pubVol") {
+        sortKey = "forecastScore";
+        sortDir = -1;
+      }
+      openId = null;
+      render();
+    };
 
     // Single-metric headers
     document.querySelectorAll("th[data-k]").forEach(th => {
@@ -1084,7 +1286,9 @@
       .then(async ([a, b]) => {
         if (!a.ok || !b.ok) throw new Error("MISSING JSON FILES IN DATA/");
         nserc = await a.json();
-        openalex = await b.json();
+        const oa = await b.json();
+        openalex = Array.isArray(oa) ? oa : (oa.papers || []);
+        oaForecasts = oa.meta?.forecasts || {};
         render();
         startTapeTimer();
       })
