@@ -19,3 +19,5 @@ data/*.csv
 Thumbs.db
 .vscode/
 .idea/
+
+cors_server.py
