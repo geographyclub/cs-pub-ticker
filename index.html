@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NSERC-INDEX // CA $NSERC</title>
+  <title>OPENALEX-CS // CA $CS-PUBS</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -130,11 +130,11 @@
     th:hover { color: #cbd5e1; }
     th.num, td.num { text-align: right; }
 
-    /* Mobile column widths: 54 + auto + 56 + 52 + 52 = 340px */
-    col.c-sym  { width: 54px; }
+    /* Mobile column widths: 58 + auto + 54 + 52 + 52 = 340px */
+    col.c-sym  { width: 58px; }
     col.c-name { width: auto; }
-    col.c-cap  { width: 56px; }
-    col.c-vol  { width: 52px; }
+    col.c-pub  { width: 54px; }
+    col.c-cit  { width: 52px; }
     col.c-chg  { width: 52px; }
 
     .lbl-desk { display: none; }
@@ -244,12 +244,13 @@
       color: #94a3b8;
       border-color: #1e293b;
       background: #0b0f17;
+      flex-shrink: 0;
     }
     .more-btn:hover { color: #38bdf8; border-color: #38bdf8; }
 
     .yr-strip {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 3px;
       margin-bottom: 6px;
     }
@@ -276,6 +277,14 @@
       font-weight: 600;
       color: #e2e8f0;
       word-break: break-word;
+    }
+    .item-title a {
+      color: inherit;
+      text-decoration: none;
+    }
+    .item-title a:hover {
+      color: #38bdf8;
+      text-decoration: underline;
     }
     .item-desc {
       font-family: system-ui, -apple-system, sans-serif;
@@ -433,10 +442,10 @@
       button { font-size: 10px; padding: 4px 8px; letter-spacing: 0.04em; }
 
       table { table-layout: fixed; }
-      col.c-sym  { width: 84px; }
+      col.c-sym  { width: 92px; }
       col.c-name { width: auto; }
-      col.c-cap  { width: 135px; }
-      col.c-vol  { width: 125px; }
+      col.c-pub  { width: 135px; }
+      col.c-cit  { width: 125px; }
       col.c-chg  { width: 125px; }
 
       th, td { padding: 5px 10px; }
@@ -478,7 +487,7 @@
   </div>
 
   <header>
-    <h1>NSERC-INDEX <span>// CA $NSERC</span></h1>
+    <h1>OPENALEX-CS <span>// CA $CS-PUBS</span></h1>
     <div id="status">LOADING...</div>
   </header>
 
@@ -486,29 +495,29 @@
     <colgroup>
       <col class="c-sym" />
       <col class="c-name" />
-      <col class="c-cap" />
-      <col class="c-vol" />
+      <col class="c-pub" />
+      <col class="c-cit" />
       <col class="c-chg" />
     </colgroup>
     <thead>
       <tr>
         <th data-k="symbol" id="th-symbol">SYM</th>
-        <th data-k="name" id="th-name"><span class="lbl-desk">RESEARCH SECTOR</span><span class="lbl-mob">SECTOR</span></th>
-        <th class="num" data-k="cap" id="th-cap">
+        <th data-k="name" id="th-name"><span class="lbl-desk">CS RESEARCH TOPIC</span><span class="lbl-mob">TOPIC</span></th>
+        <th class="num" data-k="count" id="th-count">
           <div class="th-stack">
-            <span><span class="lbl-desk">GRANT MCAP</span><span class="lbl-mob">MCAP</span></span>
+            <span><span class="lbl-desk">PUB VOLUME</span><span class="lbl-mob">PUBS</span></span>
             <span class="th-sub">% WEIGHT</span>
           </div>
         </th>
-        <th class="num" data-k="count" id="th-count">
+        <th class="num" data-k="citations" id="th-citations">
           <div class="th-stack">
-            <span><span class="lbl-desk">GRANTS</span><span class="lbl-mob">GRT</span></span>
-            <span class="th-sub"><span class="lbl-desk">AVG AWARD</span><span class="lbl-mob">AVG</span></span>
+            <span><span class="lbl-desk">CITATIONS</span><span class="lbl-mob">CITES</span></span>
+            <span class="th-sub"><span class="lbl-desk">AVG / PUB</span><span class="lbl-mob">AVG</span></span>
           </div>
         </th>
         <th class="num" data-k="pctChg" id="th-pctChg">
           <div class="th-stack">
-            <span><span class="lbl-desk">YOY %</span><span class="lbl-mob">YOY</span></span>
+            <span><span class="lbl-desk">QOQ %</span><span class="lbl-mob">QOQ</span></span>
             <span class="th-sub"><span class="lbl-desk">SHARE Δ</span><span class="lbl-mob">BPS</span></span>
           </div>
         </th>
@@ -529,9 +538,9 @@
 
   <script>
     let rawTickers = [];
-    let years = [];
-    let selectedYear = "";      // latest fiscal year
-    let sortKey = "cap";
+    let quarters = [];
+    let selectedQuarter = "";   // latest complete quarter
+    let sortKey = "count";
     let sortDir = -1;
 
     // In-place drawer tracking
@@ -551,7 +560,7 @@
     let modalState = null;
     let modalObserver = null;
 
-    const cad = n => n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `$${Math.round(n / 1e3)}K` : `$${Math.round(n)}`;
+    const compactNum = n => n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}K` : `${Math.round(n)}`;
 
     const titleWords = (str) => {
       if (!str) return "";
@@ -560,15 +569,31 @@
         .replace(/(^|[\s,;/\-–—(\[])([a-zA-Z])/g, (_, sep, ch) => sep + ch.toUpperCase());
     };
 
-    function renderGrantItem(g) {
-      const fyTag = g.fy ? `FY${g.fy}` : "";
-      const prog = g.program ? ` · ${g.program}` : "";
-      const kw = g.keywords ? titleWords(g.keywords) : "No Keywords Available.";
+    const typeLabel = (t) => {
+      if (t === "conference-paper") return "Conf";
+      if (t === "article") return "Journal";
+      if (t === "preprint") return "Preprint";
+      return titleWords(t || "Paper");
+    };
+
+    function renderPaperItem(p) {
+      const href = p.doi || (p.id ? `https://openalex.org/${p.id}` : "");
+      const titleHtml = href
+        ? `<a href="${href}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${p.title || "Untitled Work"}</a>`
+        : (p.title || "Untitled Work");
+
+      const kw = p.keywords ? titleWords(p.keywords) : "No Keywords Indexed.";
+      const authors = (p.authors && p.authors.length) ? p.authors.join(", ") : "Unknown Authors";
+      const inst = (p.institutions && p.institutions.length) ? p.institutions.join(" / ") : "CA";
+      const venue = p.venue ? ` · ${p.venue}` : "";
+      const qTag = p.quarter ? ` · ${p.quarter}` : "";
+      const cites = `${Number(p.citations || 0).toLocaleString()} cit`;
+
       return `
         <div class="item">
-          <div class="item-title">${g.title || "Untitled Award"}</div>
+          <div class="item-title">${titleHtml}</div>
           <div class="item-desc">${kw}</div>
-          <div class="meta">${g.pi} · ${g.institution || "CA"} · ${cad(g.amount)}${fyTag ? ` · ${fyTag}` : ""}${prog}</div>
+          <div class="meta">${authors} · ${inst}${venue} · ${typeLabel(p.type)} · ${cites}${qTag}</div>
         </div>`;
     }
 
@@ -579,7 +604,7 @@
       const nextSlice = modalState.items.slice(modalState.rendered, modalState.rendered + MODAL_BATCH);
 
       const tpl = document.createElement("template");
-      tpl.innerHTML = nextSlice.map(renderGrantItem).join("");
+      tpl.innerHTML = nextSlice.map(renderPaperItem).join("");
       if (sentinel) {
         body.insertBefore(tpl.content, sentinel);
       } else {
@@ -598,7 +623,7 @@
       modalState = { items, rendered: 0 };
 
       document.getElementById("modal-title").innerHTML = `
-        <div class="modal-title-top">${row.symbol} · TOP NSERC AWARDS (${items.length})</div>
+        <div class="modal-title-top">${row.symbol} · ${row.subfield.toUpperCase()} (${items.length})</div>
         <div class="modal-title-sub">${row.name}</div>`;
 
       const body = document.getElementById("modal-body");
@@ -606,7 +631,7 @@
       body.scrollTop = 0;
 
       if (!items.length) {
-        body.innerHTML = `<div class="meta" style="padding:8px 0;">NO GRANTS</div>`;
+        body.innerHTML = `<div class="meta" style="padding:8px 0;">NO PUBLICATIONS</div>`;
       } else {
         const sentinel = document.createElement("div");
         sentinel.className = "modal-sentinel";
@@ -632,57 +657,58 @@
     }
 
     function computeRows() {
-      const yrIdx = years.indexOf(selectedYear);
-      const baseYr = yrIdx > 0 ? years[yrIdx - 1] : years[0];
+      const qIdx = quarters.indexOf(selectedQuarter);
+      const baseQ = qIdx > 0 ? quarters[qIdx - 1] : quarters[0];
 
-      let totalCurrCap = 0;
-      let totalBaseCap = 0;
       let totalCurrCount = 0;
+      let totalBaseCount = 0;
+      let totalCurrCites = 0;
 
       for (const t of rawTickers) {
-        totalCurrCap += Number(t.byYear?.[selectedYear]?.cap) || 0;
-        totalBaseCap += Number(t.byYear?.[baseYr]?.cap) || 0;
-        totalCurrCount += Number(t.byYear?.[selectedYear]?.count) || 0;
+        totalCurrCount += Number(t.byQuarter?.[selectedQuarter]?.count) || 0;
+        totalBaseCount += Number(t.byQuarter?.[baseQ]?.count) || 0;
+        totalCurrCites += Number(t.byQuarter?.[selectedQuarter]?.citations) || 0;
       }
 
       const computed = rawTickers.map(t => {
-        const currObj = t.byYear?.[selectedYear] || { cap: 0, count: 0 };
-        const baseObj = t.byYear?.[baseYr] || { cap: 0, count: 0 };
+        const currObj = t.byQuarter?.[selectedQuarter] || { count: 0, citations: 0 };
+        const baseObj = t.byQuarter?.[baseQ] || { count: 0, citations: 0 };
 
-        const cap = Number(currObj.cap) || 0;
         const count = Number(currObj.count) || 0;
-        const baseCap = Number(baseObj.cap) || 0;
+        const citations = Number(currObj.citations) || 0;
+        const baseCount = Number(baseObj.count) || 0;
 
-        const mcapWeight = totalCurrCap > 0 ? (cap / totalCurrCap) * 100 : 0;
-        const avgAward = count > 0 ? cap / count : 0;
+        const pubWeight = totalCurrCount > 0 ? (count / totalCurrCount) * 100 : 0;
+        const avgCites = count > 0 ? citations / count : 0;
 
-        const pctChg = baseCap > 0
-          ? ((cap - baseCap) / baseCap) * 100
-          : (cap > 0 ? Infinity : 0);
+        const pctChg = baseCount > 0
+          ? ((count - baseCount) / baseCount) * 100
+          : (count > 0 ? Infinity : 0);
 
-        const sCurr = totalCurrCap > 0 ? cap / totalCurrCap : 0;
-        const sBase = totalBaseCap > 0 ? baseCap / totalBaseCap : 0;
+        const sCurr = totalCurrCount > 0 ? count / totalCurrCount : 0;
+        const sBase = totalBaseCount > 0 ? baseCount / totalBaseCount : 0;
         const shareShift = Math.round((sCurr - sBase) * 10000);
 
         return {
           id: t.id,
           symbol: `$${t.id}`,
           name: titleWords(t.sector),
-          byYear: t.byYear,
-          grants: t.grants || [],
-          cap,
+          subfield: t.subfield || "Computer Science",
+          byQuarter: t.byQuarter,
+          papers: t.papers || [],
           count,
-          baseYr,
-          baseCap,
-          mcapWeight,
-          avgAward,
+          citations,
+          baseQ,
+          baseCount,
+          pubWeight,
+          avgCites,
           pctChg,
           shareShift,
-          totalCurrCount
+          totalCurrCites
         };
       });
 
-      return { rows: computed, totalCurrCap, totalCurrCount, baseYr };
+      return { rows: computed, totalCurrCount, totalCurrCites, baseQ };
     }
 
     function updateSortIndicators() {
@@ -723,8 +749,8 @@
         const cls = r.pctChg > 0 ? "pos" : r.pctChg < 0 ? "neg" : "flat";
         const arrow = r.pctChg > 0 ? "▲" : r.pctChg < 0 ? "▼" : "•";
         const pctTxt = formatPct(r.pctChg);
-        const capTxt = r.cap > 0 ? cad(r.cap) : "$0";
-        return `<span class="tape-item" data-jump="${r.id}"><b>${r.symbol}</b> <span class="tape-name">${r.name}</span> <span class="${cls}">${arrow}${pctTxt}</span> <span class="flat">${capTxt}</span></span>`;
+        const pubTxt = `${r.count}p`;
+        return `<span class="tape-item" data-jump="${r.id}"><b>${r.symbol}</b> <span class="tape-name">${r.name}</span> <span class="${cls}">${arrow}${pctTxt}</span> <span class="flat">${pubTxt}</span></span>`;
       }).join("");
 
       clearTimeout(tapeSwapTimeout);
@@ -751,20 +777,20 @@
     }
 
     function updateTapePool(visibleRows) {
-      const active = visibleRows.filter(r => r.cap > 0);
+      const active = visibleRows.filter(r => r.count > 0);
       tapePool = active.length ? active : visibleRows;
       renderTapeBatch(false);
     }
 
     function createDrawerRow(r) {
-      const yrBoxes = years.map(y => {
-        const item = r.byYear?.[y] || { cap: 0, count: 0 };
-        const isSel = y === selectedYear ? " is-sel" : "";
+      const qBoxes = quarters.map(q => {
+        const item = r.byQuarter?.[q] || { count: 0, citations: 0 };
+        const isSel = q === selectedQuarter ? " is-sel" : "";
         return `
           <div class="yr-box${isSel}">
-            <span class="yr-lbl">FY${y}</span>
-            <span class="yr-val">${item.cap > 0 ? cad(item.cap) : "$0"}</span>
-            <span class="yr-cnt">${item.count} grt</span>
+            <span class="yr-lbl">${q}</span>
+            <span class="yr-val">${item.count.toLocaleString()} pub</span>
+            <span class="yr-cnt">${compactNum(item.citations)} cit</span>
           </div>`;
       }).join("");
 
@@ -772,18 +798,18 @@
       dr.className = "drawer";
       dr.innerHTML = `
         <td colspan="5">
-          <div class="yr-strip">${yrBoxes}</div>
+          <div class="yr-strip">${qBoxes}</div>
           <div class="drawer-head">
-            <h4>TOP NSERC AWARDS (${r.grants.length} STORED · FY${selectedYear}: ${cad(r.cap)} · ${r.mcapWeight.toFixed(1)}%)</h4>
-            ${r.grants.length > 8 ? `<button class="more-btn" data-more-g>SHOW ALL (${r.grants.length})</button>` : ""}
+            <h4>${r.subfield.toUpperCase()} · TOP CS PUBS (${r.papers.length} STORED · ${selectedQuarter}: ${r.count} PUBS · ${r.pubWeight.toFixed(1)}%)</h4>
+            ${r.papers.length > 8 ? `<button class="more-btn" data-more-p>SHOW ALL (${r.papers.length})</button>` : ""}
           </div>
-          ${r.grants.slice(0, 8).map(renderGrantItem).join("") || "<div class='meta'>NO AWARDS RECORDED</div>"}
+          ${r.papers.slice(0, 8).map(renderPaperItem).join("") || "<div class='meta'>NO PUBLICATIONS RECORDED</div>"}
         </td>
       `;
 
-      dr.querySelector("[data-more-g]")?.addEventListener("click", (e) => {
+      dr.querySelector("[data-more-p]")?.addEventListener("click", (e) => {
         e.stopPropagation();
-        openModal(r, r.grants);
+        openModal(r, r.papers);
       });
 
       return dr;
@@ -832,23 +858,23 @@
     function render() {
       updateSortIndicators();
 
-      const { rows: allRows, totalCurrCap, totalCurrCount, baseYr } = computeRows();
+      const { rows: allRows, totalCurrCount, totalCurrCites, baseQ } = computeRows();
       const rows = allRows
-        .filter(r => r.cap > 0)
+        .filter(r => r.count > 0)
         .sort((a, b) => {
           const va = a[sortKey];
           const vb = b[sortKey];
           if (typeof va === "string") return va.localeCompare(vb) * sortDir;
-          if (va === vb) return (b.cap - a.cap) || (b.count - a.count);
+          if (va === vb) return (b.count - a.count) || (b.citations - a.citations);
           return (va - vb) * sortDir;
         });
 
       updateTapePool(rows);
 
-      const maxCap = Math.max(...rows.map(r => r.cap), 1);
       const maxCount = Math.max(...rows.map(r => r.count), 1);
+      const maxCites = Math.max(...rows.map(r => r.citations), 1);
       document.getElementById("status").textContent =
-        `${rows.length} TKRS · ${cad(totalCurrCap)} · ${totalCurrCount.toLocaleString()} GRT · FY${selectedYear} (VS FY${baseYr})`;
+        `${rows.length} TKRS · ${totalCurrCount.toLocaleString()} PUBS · ${compactNum(totalCurrCites)} CITES · ${selectedQuarter} (VS ${baseQ})`;
 
       const tbody = document.getElementById("tbody");
       const frag = document.createDocumentFragment();
@@ -862,13 +888,13 @@
         tr.className = `row${isOpen ? " is-open" : ""}`;
         rowElements.set(String(r.id), { tr, r });
 
-        const capPri = r.cap > 0 ? cad(r.cap) : `<span class="flat">$0</span>`;
-        const capSub = r.cap > 0 ? `${r.mcapWeight.toFixed(1)}%` : `<span class="flat">0.0%</span>`;
-        const capBarPct = Math.round((r.cap / maxCap) * 100);
+        const pubPri = r.count > 0 ? r.count.toLocaleString() : `<span class="flat">0</span>`;
+        const pubSub = r.count > 0 ? `${r.pubWeight.toFixed(1)}%` : `<span class="flat">0.0%</span>`;
+        const pubBarPct = Math.round((r.count / maxCount) * 100);
 
-        const volPri = r.count > 0 ? r.count.toLocaleString() : `<span class="flat">0</span>`;
-        const volSub = r.avgAward > 0 ? cad(r.avgAward) : `<span class="flat">$0</span>`;
-        const volBarPct = Math.round((r.count / maxCount) * 100);
+        const citPri = r.citations > 0 ? compactNum(r.citations) : `<span class="flat">0</span>`;
+        const citSub = r.avgCites > 0 ? `${r.avgCites.toFixed(1)}/p` : `<span class="flat">0.0/p</span>`;
+        const citBarPct = Math.round((r.citations / maxCites) * 100);
 
         const chgCls = r.pctChg > 0 ? "pos" : r.pctChg < 0 ? "neg" : "flat";
         const arrow = r.pctChg > 0 ? "▲" : r.pctChg < 0 ? "▼" : "·";
@@ -879,17 +905,17 @@
           <td class="sym" data-sym="${r.symbol}">${isOpen ? "▾" : "▸"}${r.symbol}</td>
           <td class="name-cell">${r.name}</td>
           <td class="num depth-cell">
-            <div class="depth-bar depth-bar-amber" style="width:${capBarPct}%"></div>
+            <div class="depth-bar depth-bar-amber" style="width:${pubBarPct}%"></div>
             <div class="cell-stack">
-              <span class="pri">${capPri}</span>
-              <span class="sub">${capSub}</span>
+              <span class="pri">${pubPri}</span>
+              <span class="sub">${pubSub}</span>
             </div>
           </td>
           <td class="num depth-cell">
-            <div class="depth-bar" style="width:${volBarPct}%"></div>
+            <div class="depth-bar" style="width:${citBarPct}%"></div>
             <div class="cell-stack">
-              <span class="pri">${volPri}</span>
-              <span class="sub">${volSub}</span>
+              <span class="pri">${citPri}</span>
+              <span class="sub">${citSub}</span>
             </div>
           </td>
           <td class="num">
@@ -946,15 +972,15 @@
       };
     });
 
-    fetch("data/nserc.json")
+    fetch("data/openalex.json")
       .then(async (res) => {
-        if (!res.ok) throw new Error("MISSING DATA/NSERC.JSON");
+        if (!res.ok) throw new Error("MISSING DATA/OPENALEX.JSON");
         const data = await res.json();
         rawTickers = Array.isArray(data) ? data : (data.tickers || []);
-        if (!rawTickers.length) throw new Error("EMPTY NSERC TICKER LIST");
+        if (!rawTickers.length) throw new Error("EMPTY OPENALEX TICKER LIST");
 
-        years = Object.keys(rawTickers[0].byYear || {}).sort();
-        selectedYear = years[years.length - 1] || "2025";
+        quarters = Object.keys(rawTickers[0].byQuarter || {}).sort();
+        selectedQuarter = quarters[quarters.length - 1] || "";
 
         render();
         startTapeTimer();

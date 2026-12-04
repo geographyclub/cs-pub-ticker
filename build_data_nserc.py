@@ -54,7 +54,10 @@ def build_nserc_index() -> None:
                     .replace("$", "")
                     .replace(",", "")
                 )
-                amount = round(float(amount_raw), 2) if amount_raw else 0.0
+                try:
+                    amount = round(float(amount_raw), 2) if amount_raw else 0.0
+                except ValueError:
+                    continue
                 if amount <= 0:
                     continue
 
@@ -74,20 +77,27 @@ def build_nserc_index() -> None:
                 app_id = get_col(row, "ApplicationID", default=f"{filepath}-{row_idx}")
                 key = (fy, app_id, code)
                 if key in deduped_grants:
-                    deduped_grants[key]["amount"] = round(deduped_grants[key]["amount"] + amount, 2)
+                    deduped_grants[key]["amount"] = round(
+                        deduped_grants[key]["amount"] + amount, 2
+                    )
                 else:
                     grant_obj = {
                         "fy": fy,
                         "amount": amount,
                         "pi": get_col(row, "Name-Nom", default="Unknown"),
-                        "institution": get_col(row, "Institution-Établissement", default="Unknown"),
+                        "institution": get_col(
+                            row, "Institution-Établissement", default="Unknown"
+                        ),
                         "program": get_col(row, "ProgramNameEN"),
                         "title": get_col(row, "ApplicationTitle", "Title-Titre"),
-                        "summary": get_col(row, "ApplicationSummary"),
                         "keywords": get_col(row, "ApplicationKeywords"),
                     }
                     deduped_grants[key] = grant_obj
                     sectors[code]["grants"].append(grant_obj)
+
+    if not years_set:
+        print("No valid NSERC grant records found.")
+        return
 
     years = sorted(years_set)
     latest_yr = str(years[-1])
@@ -103,14 +113,14 @@ def build_nserc_index() -> None:
             str(y): t["byYear"].get(str(y), {"cap": 0.0, "count": 0})
             for y in years
         }
-        # Sort grants newest FY first, then largest dollar amount
         t["grants"].sort(key=lambda g: (g["fy"], g["amount"]), reverse=True)
         t["grants"] = t["grants"][:MAX_GRANTS_PER_TICKER]
 
-    # Sort tickers by latest year's market cap descending (e.g., 2025)
     tickers.sort(key=lambda x: x["byYear"][latest_yr]["cap"], reverse=True)
 
-    os.makedirs(os.path.dirname(NSERC_OUTPUT_FILE), exist_ok=True)
+    out_dir = os.path.dirname(NSERC_OUTPUT_FILE)
+    if out_dir:
+        os.makedirs(out_dir, exist_ok=True)
     with open(NSERC_OUTPUT_FILE, "w", encoding="utf-8") as out:
         json.dump(tickers, out, separators=(",", ":"), ensure_ascii=False)
 

@@ -10,6 +10,7 @@ load_dotenv()
 OPENALEX_OUTPUT_FILE = "data/openalex.json"
 OPENALEX_COUNTRY = "CA"     # Canadian institutions
 OPENALEX_FIELD_ID = "17"    # Computer Science
+MAX_PAPERS_PER_TICKER = 100
 
 
 def four_full_quarters_start(ref_date: date | None = None) -> tuple[str, list[str]]:
@@ -44,13 +45,11 @@ def date_to_quarter(date_str: str, fallback_year: int) -> str:
     return f"{fallback_year}-Q2"
 
 
-def extract_cs_topics(w: dict) -> list[dict]:
+def extract_primary_cs_topic(w: dict) -> dict | None:
     raw_topics = w.get("topics") or []
     if not raw_topics and w.get("primary_topic"):
         raw_topics = [w["primary_topic"]]
 
-    out = []
-    seen = set()
     for t in raw_topics:
         if not t:
             continue
@@ -58,30 +57,42 @@ def extract_cs_topics(w: dict) -> list[dict]:
         sub = t.get("subfield") or {}
         fld = t.get("field") or {}
 
-        if not tid or tid in seen or short_id(fld.get("id", "")) != OPENALEX_FIELD_ID:
-            continue
+        if tid and short_id(fld.get("id", "")) == OPENALEX_FIELD_ID:
+            return {
+                "topic_id": tid,
+                "topic_name": t.get("display_name") or tid,
+                "subfield_id": short_id(sub.get("id", "")),
+                "subfield_name": sub.get("display_name") or "Computer Science",
+            }
+    return None
 
-        seen.add(tid)
-        out.append({
-            "topic_id": tid,
-            "topic_name": t.get("display_name", tid),
-            "subfield_id": short_id(sub.get("id", "")),
-            "subfield_name": sub.get("display_name", "Unknown Subfield"),
-            "field_id": OPENALEX_FIELD_ID,
-            "field_name": fld.get("display_name", "Computer Science"),
-            "score": round(float(t.get("score") or 0), 4),
-        })
-        if len(out) == 3:
+
+def extract_keywords(w: dict, limit: int = 6) -> str:
+    kws = []
+    for kw in w.get("keywords") or []:
+        name = (kw or {}).get("display_name", "").strip()
+        if name and name not in kws:
+            kws.append(name)
+        if len(kws) >= limit:
             break
-    return out
+    return ", ".join(kws)
+
+
+def extract_venue(w: dict) -> str:
+    loc = w.get("primary_location") or {}
+    src = loc.get("source") or {}
+    return (src.get("display_name") or "").strip()
 
 
 def process_openalex() -> None:
     os.makedirs(os.path.dirname(OPENALEX_OUTPUT_FILE), exist_ok=True)
     from_date, complete_quarters = four_full_quarters_start()
+    valid_quarters = set(complete_quarters)
+    latest_q = complete_quarters[-1]
+
     print(
-        f"Fetching Canadian university CS OpenAlex works from {from_date} to present "
-        f"(complete QoQ window: {complete_quarters[0]}..{complete_quarters[-1]})...",
+        f"Fetching Canadian university CS OpenAlex works from {from_date} "
+        f"(complete QoQ window: {complete_quarters[0]}..{latest_q})...",
         flush=True,
     )
 
@@ -91,8 +102,9 @@ def process_openalex() -> None:
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
 
-    seen_ids = set()
-    papers = []
+    seen_ids: set[str] = set()
+    sectors: dict[str, dict] = {}
+    fetched_count = 0
     cursor = "*"
 
     while cursor:
@@ -106,7 +118,7 @@ def process_openalex() -> None:
             ),
             "select": (
                 "id,doi,title,publication_year,publication_date,type,"
-                "authorships,primary_topic,topics,cited_by_count"
+                "authorships,primary_topic,topics,cited_by_count,keywords,primary_location"
             ),
             "sort": "publication_date:desc",
             "per_page": 100,
@@ -129,8 +141,14 @@ def process_openalex() -> None:
                 continue
             seen_ids.add(work_id)
 
-            topics = extract_cs_topics(w)
-            if not topics:
+            pub_year = w.get("publication_year", 2026)
+            pub_date = w.get("publication_date") or ""
+            quarter = date_to_quarter(pub_date, pub_year)
+            if quarter not in valid_quarters:
+                continue
+
+            topic = extract_primary_cs_topic(w)
+            if not topic:
                 continue
 
             authors = []
@@ -151,28 +169,66 @@ def process_openalex() -> None:
             if not ca_insts:
                 continue
 
-            pub_year = w.get("publication_year", 2026)
-            pub_date = w.get("publication_date", "")
+            tid = topic["topic_id"]
+            if tid not in sectors:
+                sectors[tid] = {
+                    "id": tid,
+                    "sector": topic["topic_name"],
+                    "subfield": topic["subfield_name"],
+                    "byQuarter": {
+                        q: {"count": 0, "citations": 0} for q in complete_quarters
+                    },
+                    "papers": [],
+                }
 
-            papers.append({
+            citations = int(w.get("cited_by_count") or 0)
+            q_bucket = sectors[tid]["byQuarter"][quarter]
+            q_bucket["count"] += 1
+            q_bucket["citations"] += citations
+
+            sectors[tid]["papers"].append({
                 "id": work_id,
                 "doi": w.get("doi") or "",
-                "title": w.get("title") or "",
+                "title": w.get("title") or "Untitled Work",
                 "date": pub_date,
-                "quarter": date_to_quarter(pub_date, pub_year),
+                "quarter": quarter,
                 "type": w.get("type") or "",
-                "cited_by_count": int(w.get("cited_by_count") or 0),
+                "venue": extract_venue(w),
+                "citations": citations,
                 "institutions": ca_insts[:3],
                 "authors": authors,
-                "topics": topics,
+                "keywords": extract_keywords(w),
             })
 
-        if len(papers) % 1000 < 100:
-            print(f"  Fetched {len(papers)} university CS papers so far...", flush=True)
+            fetched_count += 1
+            if fetched_count % 1000 == 0:
+                print(f"  Processed {fetched_count} university CS papers...", flush=True)
+
+    tickers = list(sectors.values())
+    for t in tickers:
+        # Sort papers newest quarter first, then highest citations, then newest date
+        t["papers"].sort(
+            key=lambda p: (p["quarter"], p["citations"], p["date"]),
+            reverse=True,
+        )
+        t["papers"] = t["papers"][:MAX_PAPERS_PER_TICKER]
+
+    # Sort tickers by latest complete quarter publication count descending, then citations
+    tickers.sort(
+        key=lambda x: (
+            x["byQuarter"][latest_q]["count"],
+            x["byQuarter"][latest_q]["citations"],
+        ),
+        reverse=True,
+    )
 
     with open(OPENALEX_OUTPUT_FILE, "w", encoding="utf-8") as out:
-        json.dump(papers, out, separators=(",", ":"), ensure_ascii=False)
-    print(f"Saved {len(papers)} university CS papers to {OPENALEX_OUTPUT_FILE}", flush=True)
+        json.dump(tickers, out, separators=(",", ":"), ensure_ascii=False)
+    print(
+        f"Saved {len(tickers)} CS topic tickers ({fetched_count} papers) "
+        f"sorted by {latest_q} volume to {OPENALEX_OUTPUT_FILE}",
+        flush=True,
+    )
 
 
 if __name__ == "__main__":
