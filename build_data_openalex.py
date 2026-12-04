@@ -7,7 +7,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-OPENALEX_OUTPUT_FILE = "data/openalex.json"
+OPENALEX_OUTPUT_FILE = "openalex/openalex.json"
 OPENALEX_COUNTRY = "CA"     # Canadian institutions
 OPENALEX_FIELD_ID = "17"    # Computer Science
 MAX_PAPERS_PER_TICKER = 100
@@ -34,15 +34,17 @@ def short_id(uri: str) -> str:
     return (uri or "").rstrip("/").split("/")[-1]
 
 
-def date_to_quarter(date_str: str, fallback_year: int) -> str:
-    if date_str and len(date_str) >= 7:
-        try:
-            year = int(date_str[:4])
-            month = int(date_str[5:7])
-            return f"{year}-Q{math.ceil(month / 3)}"
-        except ValueError:
-            pass
-    return f"{fallback_year}-Q2"
+def date_to_quarter(date_str: str) -> str | None:
+    if not date_str or len(date_str) < 7:
+        return None
+    try:
+        year = int(date_str[:4])
+        month = int(date_str[5:7])
+        if not (1 <= month <= 12):
+            return None
+        return f"{year}-Q{math.ceil(month / 3)}"
+    except ValueError:
+        return None
 
 
 def extract_primary_cs_topic(w: dict) -> dict | None:
@@ -141,10 +143,9 @@ def process_openalex() -> None:
                 continue
             seen_ids.add(work_id)
 
-            pub_year = w.get("publication_year", 2026)
-            pub_date = w.get("publication_date") or ""
-            quarter = date_to_quarter(pub_date, pub_year)
-            if quarter not in valid_quarters:
+            pub_date = (w.get("publication_date") or "").strip()
+            quarter = date_to_quarter(pub_date)
+            if not quarter or quarter not in valid_quarters:
                 continue
 
             topic = extract_primary_cs_topic(w)
@@ -206,14 +207,12 @@ def process_openalex() -> None:
 
     tickers = list(sectors.values())
     for t in tickers:
-        # Sort papers newest quarter first, then highest citations, then newest date
         t["papers"].sort(
             key=lambda p: (p["quarter"], p["citations"], p["date"]),
             reverse=True,
         )
         t["papers"] = t["papers"][:MAX_PAPERS_PER_TICKER]
 
-    # Sort tickers by latest complete quarter publication count descending, then citations
     tickers.sort(
         key=lambda x: (
             x["byQuarter"][latest_q]["count"],

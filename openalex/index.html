@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OPENALEX-CS // CA $CS-PUBS</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* Mobile-first (350px): 5-column stacked-cell terminal density */
+    body {
+      background: #06080c;
+      color: #d8e1ee;
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+      font-size: 8.5px;
+      line-height: 1.25;
+      padding: 5px;
+      max-width: 100%;
+      overflow-x: hidden;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Zero-idle-cost timed random ticker flash strip */
+    .tape-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #0b0f17;
+      border: 1px solid #1b2434;
+      padding: 3px 6px;
+      margin-bottom: 5px;
+      min-height: 20px;
+      overflow: hidden;
+    }
+    .tape-tag {
+      font-size: 7px;
+      font-weight: 700;
+      color: #38bdf8;
+      letter-spacing: 0.06em;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+    .tape {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow: hidden;
+      white-space: nowrap;
+      font-size: 8.5px;
+      letter-spacing: 0.02em;
+      transition: opacity 1.4s ease-in-out;
+    }
+    .tape.fading { opacity: 0; }
+    .tape-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+    .tape-item:hover b { text-decoration: underline; }
+    .tape-name {
+      color: #94a3b8;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid #1b2434;
+      padding-bottom: 4px;
+      margin-bottom: 6px;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    h1 {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #f8fafc;
+    }
+    h1 span { color: #38bdf8; }
+    #status { font-size: 8px; color: #73849e; }
+
+    button {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      color: #73849e;
+      font-family: inherit;
+      font-size: 8px;
+      padding: 2px 5px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+    button:hover { border-color: #334155; color: #cbd5e1; }
+
+    /* Fixed 5-column grid tuned for 340px inner width */
+    table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      background: #090d14;
+      border: 1px solid #1b2434;
+    }
+    th, td {
+      padding: 4px 3px;
+      border-bottom: 1px solid #141c29;
+      text-align: left;
+      vertical-align: middle;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    th {
+      background: #0f1520;
+      color: #64748b;
+      font-size: 7px;
+      font-weight: 600;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-bottom: 1px solid #243044;
+      user-select: none;
+    }
+    th:hover { color: #cbd5e1; }
+    th.num, td.num { text-align: right; }
+
+    /* Mobile column widths: 58 + auto + 54 + 52 + 52 = 340px */
+    col.c-sym  { width: 58px; }
+    col.c-name { width: auto; }
+    col.c-pub  { width: 54px; }
+    col.c-cit  { width: 52px; }
+    col.c-chg  { width: 52px; }
+
+    .lbl-desk { display: none; }
+    .lbl-mob { display: inline; }
+
+    .th-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      line-height: 1.15;
+    }
+    .th-sub {
+      font-size: 6.5px;
+      color: #475569;
+      font-weight: 500;
+    }
+    .sort-on { color: #38bdf8 !important; }
+
+    tr.row { cursor: pointer; }
+    tr.row:nth-child(even) { background: #0b1018; }
+    tr.row:hover { background: #131c2b; }
+    tr.row.is-open { background: #131c2b; }
+
+    .sym {
+      font-weight: 700;
+      color: #38bdf8;
+      font-size: 7.5px;
+      letter-spacing: -0.02em;
+    }
+    .name-cell {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 8.8px;
+      line-height: 1.25;
+      color: #e2e8f0;
+      white-space: normal;
+      overflow-wrap: break-word;
+      word-break: normal;
+      text-overflow: clip;
+    }
+
+    /* Stacked metric cell + order-book depth bar */
+    .cell-stack {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      line-height: 1.2;
+    }
+    .pri {
+      font-weight: 600;
+      color: #e2e8f0;
+      position: relative;
+      z-index: 1;
+    }
+    .sub {
+      font-size: 7px;
+      color: #73849e;
+      position: relative;
+      z-index: 1;
+    }
+    .depth-cell {
+      position: relative;
+    }
+    .depth-bar {
+      position: absolute;
+      right: 0;
+      top: 1px;
+      bottom: 1px;
+      background: rgba(56, 189, 248, 0.11);
+      border-right: 2px solid rgba(56, 189, 248, 0.45);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .depth-bar-amber {
+      background: rgba(245, 158, 11, 0.11);
+      border-right: 2px solid rgba(245, 158, 11, 0.45);
+    }
+
+    .pos { color: #22c55e; }
+    .neg { color: #f43f5e; }
+    .flat { color: #64748b; }
+
+    /* Expanded Drawer */
+    .drawer {
+      background: #070a10;
+    }
+    .drawer td { white-space: normal; padding: 6px; }
+
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      border-bottom: 1px solid #162030;
+      padding-bottom: 3px;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .drawer h4 {
+      color: #38bdf8;
+      font-size: 8.5px;
+      letter-spacing: 0.04em;
+    }
+    .more-btn {
+      font-size: 7.5px;
+      padding: 1px 5px;
+      color: #94a3b8;
+      border-color: #1e293b;
+      background: #0b0f17;
+      flex-shrink: 0;
+    }
+    .more-btn:hover { color: #38bdf8; border-color: #38bdf8; }
+
+    /* Pub Filter / Sort Toggle Bar */
+    .pub-toggle-bar {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      margin-bottom: 5px;
+      flex-wrap: wrap;
+    }
+    .pub-toggle {
+      font-size: 7px;
+      padding: 2px 5px;
+      background: #0b0f17;
+      border: 1px solid #162030;
+      color: #64748b;
+      letter-spacing: 0.03em;
+    }
+    .pub-toggle:hover {
+      color: #cbd5e1;
+      border-color: #334155;
+    }
+    .pub-toggle.is-active {
+      color: #38bdf8;
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.1);
+      font-weight: 700;
+    }
+
+    .item { padding: 4px 0; border-bottom: 1px solid #101722; }
+    .item-title {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 9px;
+      font-weight: 600;
+      color: #e2e8f0;
+      word-break: break-word;
+    }
+    .item-title a {
+      color: inherit;
+      text-decoration: none;
+    }
+    .item-title a:hover {
+      color: #38bdf8;
+      text-decoration: underline;
+    }
+    .item-desc {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 8.2px;
+      line-height: 1.35;
+      color: #94a3b8;
+      margin: 2px 0 3px;
+      word-break: break-word;
+    }
+    .meta { color: #64748b; font-size: 8px; word-break: break-word; }
+
+    /* Transparent Liquid Glass Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 25%, rgba(56, 189, 248, 0.08), rgba(4, 7, 13, 0.58) 70%);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 760px;
+      max-height: 85vh;
+      border-radius: 14px;
+      overflow: hidden;
+      background: linear-gradient(
+        160deg,
+        rgba(22, 32, 50, 0.66) 0%,
+        rgba(10, 15, 25, 0.54) 55%,
+        rgba(14, 22, 36, 0.62) 100%
+      );
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        inset 0 -1px 0 rgba(56, 189, 248, 0.12);
+      display: flex;
+      flex-direction: column;
+      will-change: transform, opacity;
+      animation: glassIn 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    @keyframes glassIn {
+      from { opacity: 0; transform: scale(0.97) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 8px 10px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .modal-title {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      flex: 1;
+    }
+    .modal-title-top {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #38bdf8;
+      letter-spacing: 0.04em;
+      text-shadow: 0 1px 8px rgba(56, 189, 248, 0.25);
+    }
+    .modal-title-sub {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 10px;
+      font-weight: 500;
+      color: #f1f5f9;
+      line-height: 1.25;
+      white-space: normal;
+      overflow-wrap: break-word;
+    }
+    .modal-head .pub-toggle-bar {
+      margin-bottom: 0;
+      margin-top: 2px;
+    }
+    .modal-head .pub-toggle {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #94a3b8;
+    }
+    .modal-head .pub-toggle.is-active {
+      color: #38bdf8;
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.16);
+    }
+    .modal-close {
+      font-size: 10.5px;
+      line-height: 1;
+      padding: 4px 7px;
+      border-radius: 7px;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      flex-shrink: 0;
+    }
+    .modal-close:hover {
+      color: #fda4af;
+      background: rgba(244, 63, 94, 0.16);
+      border-color: rgba(244, 63, 94, 0.45);
+    }
+
+    .modal-body {
+      padding: 6px 10px 10px;
+      overflow-y: auto;
+      flex: 1;
+      overscroll-behavior: contain;
+    }
+    .modal-body .item {
+      padding: 6px 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 6px;
+      contain: content;
+    }
+    .modal-body .item:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .modal-body .item-desc {
+      color: #cbd5e1;
+    }
+    .modal-body .meta {
+      color: #94a3b8;
+    }
+    .modal-sentinel {
+      height: 12px;
+    }
+    .modal-body::-webkit-scrollbar { width: 6px; }
+    .modal-body::-webkit-scrollbar-track { background: transparent; }
+    .modal-body::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+    }
+    .modal-body::-webkit-scrollbar-thumb:hover {
+      background: rgba(56, 189, 248, 0.45);
+    }
+
+    /* Desktop (>=768px): crisp 11px terminal layout with locked column widths */
+    @media (min-width: 768px) {
+      body {
+        font-size: 11px;
+        line-height: 1.35;
+        padding: 10px 14px;
+        max-width: 1440px;
+        margin: 0 auto;
+      }
+      .tape-wrap { padding: 4px 10px; margin-bottom: 10px; min-height: 26px; gap: 10px; }
+      .tape-tag { font-size: 9px; }
+      .tape { font-size: 10px; letter-spacing: 0.03em; gap: 20px; }
+
+      header { padding-bottom: 6px; margin-bottom: 8px; }
+      h1 { font-size: 12px; letter-spacing: 0.08em; }
+      #status { font-size: 10px; }
+
+      button { font-size: 10px; padding: 4px 8px; letter-spacing: 0.04em; }
+
+      table { table-layout: fixed; }
+      col.c-sym  { width: 92px; }
+      col.c-name { width: auto; }
+      col.c-pub  { width: 135px; }
+      col.c-cit  { width: 125px; }
+      col.c-chg  { width: 125px; }
+
+      th, td { padding: 5px 10px; }
+      th { font-size: 10px; letter-spacing: 0.05em; }
+      .th-sub { font-size: 8.5px; }
+
+      .lbl-desk { display: inline; }
+      .lbl-mob { display: none; }
+
+      .sym { font-size: 11px; letter-spacing: 0; }
+      .name-cell { font-size: 11.5px; line-height: 1.3; }
+
+      .sub { font-size: 9.5px; }
+
+      .drawer td { padding: 8px 10px; }
+      .drawer h4 { font-size: 10px; }
+      .more-btn { font-size: 9px; padding: 1px 6px; }
+      .pub-toggle { font-size: 9px; padding: 2px 7px; }
+      .item-title { font-size: 11px; }
+      .item-desc { font-size: 10.5px; line-height: 1.4; }
+      .meta { font-size: 10px; }
+
+      .modal-backdrop { padding: 24px; }
+      .modal-box { border-radius: 16px; }
+      .modal-head { padding: 10px 14px; }
+      .modal-title-top { font-size: 10.5px; }
+      .modal-title-sub { font-size: 12px; }
+      .modal-close { font-size: 11px; padding: 4px 8px; }
+      .modal-body { padding: 8px 14px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="tape-wrap" id="tape-wrap">
+    <span class="tape-tag">FLASH</span>
+    <div class="tape" id="tape">INITIALIZING FEED...</div>
+  </div>
+
+  <header>
+    <h1>OPENALEX-CS <span>// CA $CS-PUBS</span></h1>
+    <div id="status">LOADING...</div>
+  </header>
+
+  <table>
+    <colgroup>
+      <col class="c-sym" />
+      <col class="c-name" />
+      <col class="c-pub" />
+      <col class="c-cit" />
+      <col class="c-chg" />
+    </colgroup>
+    <thead>
+      <tr>
+        <th data-k="symbol" id="th-symbol">SYM</th>
+        <th data-k="name" id="th-name"><span class="lbl-desk">CS RESEARCH TOPIC</span><span class="lbl-mob">TOPIC</span></th>
+        <th class="num" data-k="count" id="th-count">
+          <div class="th-stack">
+            <span><span class="lbl-desk">PUB VOLUME</span><span class="lbl-mob">PUBS</span></span>
+            <span class="th-sub">% WEIGHT</span>
+          </div>
+        </th>
+        <th class="num" data-k="citations" id="th-citations">
+          <div class="th-stack">
+            <span><span class="lbl-desk">CITATIONS</span><span class="lbl-mob">CITES</span></span>
+            <span class="th-sub"><span class="lbl-desk">AVG / PUB</span><span class="lbl-mob">AVG</span></span>
+          </div>
+        </th>
+        <th class="num" data-k="pctChg" id="th-pctChg">
+          <div class="th-stack">
+            <span><span class="lbl-desk">QOQ %</span><span class="lbl-mob">QOQ</span></span>
+            <span class="th-sub"><span class="lbl-desk">SHARE Δ</span><span class="lbl-mob">BPS</span></span>
+          </div>
+        </th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+
+  <div class="modal-backdrop" id="modal" role="dialog" aria-modal="true">
+    <div class="modal-box" id="modal-box">
+      <div class="modal-head">
+        <div class="modal-title" id="modal-title"></div>
+        <button class="modal-close" id="modal-close" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    let rawTickers = [];
+    let quarters = [];
+    let selectedQuarter = "";   // latest complete quarter
+    let sortKey = "count";
+    let sortDir = -1;
+
+    // Pub toggle mode ("cited" | "latest" | "peer" | "preprint" | "collab")
+    let pubMode = "cited";
+    const PUB_MODES = [
+      { id: "cited",    label: "MOST CITED" },
+      { id: "latest",   label: "LATEST" },
+      { id: "peer",     label: "PEER-REVIEWED" },
+      { id: "preprint", label: "PREPRINTS" },
+      { id: "collab",   label: "MULTI-INST" }
+    ];
+
+    // In-place drawer tracking
+    let openId = null;
+    let activeDrawerRow = null;
+    let activeParentRow = null;
+    let activeDrawerData = null;
+    const rowElements = new Map();
+
+    // Random ticker flash state
+    let tapePool = [];
+    let tapeTimer = null;
+    let tapeSwapTimeout = null;
+    let tapePaused = false;
+
+    // Chunked modal rendering state
+    const MODAL_BATCH = 40;
+    let modalState = null;
+    let modalObserver = null;
+
+    const compactNum = n => n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}K` : `${Math.round(n)}`;
+
+    const titleWords = (str) => {
+      if (!str) return "";
+      return String(str)
+        .toLowerCase()
+        .replace(/(^|[\s,;/\-–—(\[])([a-zA-Z])/g, (_, sep, ch) => sep + ch.toUpperCase());
+    };
+
+    const typeLabel = (t) => {
+      if (t === "conference-paper") return "Conf";
+      if (t === "article") return "Journal";
+      if (t === "preprint") return "Preprint";
+      return titleWords(t || "Paper");
+    };
+
+    function getLast12MonthsCutoff() {
+      const d = new Date();
+      d.setFullYear(d.getFullYear() - 1);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function filterAndSortPapers(papers, mode = pubMode) {
+      const cutoff = getLast12MonthsCutoff();
+      let list = (papers || []).filter(p => !p.date || p.date >= cutoff);
+
+      if (mode === "peer") {
+        list = list.filter(p => p.type === "article" || p.type === "conference-paper");
+      } else if (mode === "preprint") {
+        list = list.filter(p => p.type === "preprint");
+      } else if (mode === "collab") {
+        list = list.filter(p => (p.institutions || []).length > 1);
+      }
+
+      const sorted = [...list];
+      if (mode === "latest") {
+        sorted.sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.citations - a.citations));
+      } else {
+        sorted.sort((a, b) => (b.citations - a.citations) || (b.date || "").localeCompare(a.date || ""));
+      }
+      return sorted;
+    }
+
+    function renderToggleBarHtml(activeMode) {
+      return `
+        <div class="pub-toggle-bar">
+          ${PUB_MODES.map(m =>
+            `<button type="button" class="pub-toggle${m.id === activeMode ? " is-active" : ""}" data-pub-mode="${m.id}">${m.label}</button>`
+          ).join("")}
+        </div>`;
+    }
+
+    function renderPaperItem(p) {
+      const href = p.doi || (p.id ? `https://openalex.org/${p.id}` : "");
+      const titleHtml = href
+        ? `<a href="${href}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${p.title || "Untitled Work"}</a>`
+        : (p.title || "Untitled Work");
+
+      const kw = p.keywords ? titleWords(p.keywords) : "No Keywords Indexed.";
+      const authors = (p.authors && p.authors.length) ? p.authors.join(", ") : "Unknown Authors";
+      const inst = (p.institutions && p.institutions.length) ? p.institutions.join(" / ") : "CA";
+      const venue = p.venue ? ` · ${p.venue}` : "";
+      const dateTag = p.date ? ` · ${p.date}` : (p.quarter ? ` · ${p.quarter}` : "");
+      const cites = `${Number(p.citations || 0).toLocaleString()} cit`;
+
+      return `
+        <div class="item">
+          <div class="item-title">${titleHtml}</div>
+          <div class="item-desc">${kw}</div>
+          <div class="meta">${authors} · ${inst}${venue} · ${typeLabel(p.type)} · ${cites}${dateTag}</div>
+        </div>`;
+    }
+
+    function appendModalChunk() {
+      if (!modalState || modalState.rendered >= modalState.items.length) return;
+      const body = document.getElementById("modal-body");
+      const sentinel = body.querySelector(".modal-sentinel");
+      const nextSlice = modalState.items.slice(modalState.rendered, modalState.rendered + MODAL_BATCH);
+
+      const tpl = document.createElement("template");
+      tpl.innerHTML = nextSlice.map(renderPaperItem).join("");
+      if (sentinel) {
+        body.insertBefore(tpl.content, sentinel);
+      } else {
+        body.appendChild(tpl.content);
+      }
+      modalState.rendered += nextSlice.length;
+
+      if (modalState.rendered >= modalState.items.length && sentinel) {
+        modalObserver?.disconnect();
+        sentinel.remove();
+      }
+    }
+
+    function openModal(row) {
+      modalObserver?.disconnect();
+      const items = filterAndSortPapers(row.papers, pubMode);
+      modalState = { row, items, rendered: 0 };
+
+      const titleEl = document.getElementById("modal-title");
+      titleEl.innerHTML = `
+        <div class="modal-title-top">${row.symbol} · 12M CS PUBS (${items.length})</div>
+        <div class="modal-title-sub">${row.name}</div>
+        ${renderToggleBarHtml(pubMode)}`;
+
+      titleEl.querySelectorAll("[data-pub-mode]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          setPubMode(btn.dataset.pubMode);
+        });
+      });
+
+      const body = document.getElementById("modal-body");
+      body.innerHTML = "";
+      body.scrollTop = 0;
+
+      if (!items.length) {
+        body.innerHTML = `<div class="meta" style="padding:8px 0;">NO MATCHING 12M PUBLICATIONS</div>`;
+      } else {
+        const sentinel = document.createElement("div");
+        sentinel.className = "modal-sentinel";
+        body.appendChild(sentinel);
+
+        appendModalChunk();
+
+        if (modalState.rendered < items.length) {
+          modalObserver = new IntersectionObserver((entries) => {
+            if (entries[0].isIntersecting) appendModalChunk();
+          }, { root: body, rootMargin: "160px" });
+          modalObserver.observe(sentinel);
+        }
+      }
+
+      document.getElementById("modal").classList.add("open");
+    }
+
+    function closeModal() {
+      modalObserver?.disconnect();
+      modalState = null;
+      document.getElementById("modal").classList.remove("open");
+    }
+
+    function computeRows() {
+      const qIdx = quarters.indexOf(selectedQuarter);
+      const baseQ = qIdx > 0 ? quarters[qIdx - 1] : quarters[0];
+
+      let totalCurrCount = 0;
+      let totalBaseCount = 0;
+      let totalCurrCites = 0;
+
+      for (const t of rawTickers) {
+        totalCurrCount += Number(t.byQuarter?.[selectedQuarter]?.count) || 0;
+        totalBaseCount += Number(t.byQuarter?.[baseQ]?.count) || 0;
+        totalCurrCites += Number(t.byQuarter?.[selectedQuarter]?.citations) || 0;
+      }
+
+      const computed = rawTickers.map(t => {
+        const currObj = t.byQuarter?.[selectedQuarter] || { count: 0, citations: 0 };
+        const baseObj = t.byQuarter?.[baseQ] || { count: 0, citations: 0 };
+
+        const count = Number(currObj.count) || 0;
+        const citations = Number(currObj.citations) || 0;
+        const baseCount = Number(baseObj.count) || 0;
+
+        const pubWeight = totalCurrCount > 0 ? (count / totalCurrCount) * 100 : 0;
+        const avgCites = count > 0 ? citations / count : 0;
+
+        const pctChg = baseCount > 0
+          ? ((count - baseCount) / baseCount) * 100
+          : (count > 0 ? Infinity : 0);
+
+        const sCurr = totalCurrCount > 0 ? count / totalCurrCount : 0;
+        const sBase = totalBaseCount > 0 ? baseCount / totalBaseCount : 0;
+        const shareShift = Math.round((sCurr - sBase) * 10000);
+
+        return {
+          id: t.id,
+          symbol: `$${t.id}`,
+          name: titleWords(t.sector),
+          subfield: t.subfield || "Computer Science",
+          byQuarter: t.byQuarter,
+          papers: t.papers || [],
+          count,
+          citations,
+          baseQ,
+          baseCount,
+          pubWeight,
+          avgCites,
+          pctChg,
+          shareShift,
+          totalCurrCites
+        };
+      });
+
+      return { rows: computed, totalCurrCount, totalCurrCites, baseQ };
+    }
+
+    function updateSortIndicators() {
+      document.querySelectorAll("th").forEach(el => el.classList.remove("sort-on"));
+      const activeTh = document.getElementById(`th-${sortKey}`);
+      if (activeTh) activeTh.classList.add("sort-on");
+    }
+
+    function pickRandomTickers(pool, count) {
+      if (pool.length <= count) return pool;
+      const copy = [...pool];
+      const picked = [];
+      for (let i = 0; i < count; i++) {
+        const idx = Math.floor(Math.random() * copy.length);
+        picked.push(copy[idx]);
+        copy[idx] = copy[copy.length - 1];
+        copy.pop();
+      }
+      return picked;
+    }
+
+    function formatPct(pctChg) {
+      if (pctChg === Infinity) return "NEW";
+      if (!Number.isFinite(pctChg) || pctChg === 0) return "0.0%";
+      return `${pctChg > 0 ? "+" : ""}${pctChg.toFixed(1)}%`;
+    }
+
+    function renderTapeBatch(animate = true) {
+      const tapeEl = document.getElementById("tape");
+      if (!tapePool.length) {
+        tapeEl.innerHTML = `<span class="flat">NO ACTIVE TICKERS</span>`;
+        return;
+      }
+
+      const slots = window.innerWidth >= 768 ? 3 : 1;
+      const batch = pickRandomTickers(tapePool, slots);
+      const html = batch.map(r => {
+        const cls = r.pctChg > 0 ? "pos" : r.pctChg < 0 ? "neg" : "flat";
+        const arrow = r.pctChg > 0 ? "▲" : r.pctChg < 0 ? "▼" : "•";
+        const pctTxt = formatPct(r.pctChg);
+        const pubTxt = `${r.count}p`;
+        return `<span class="tape-item" data-jump="${r.id}"><b>${r.symbol}</b> <span class="tape-name">${r.name}</span> <span class="${cls}">${arrow}${pctTxt}</span> <span class="flat">${pubTxt}</span></span>`;
+      }).join("");
+
+      clearTimeout(tapeSwapTimeout);
+      if (!animate) {
+        tapeEl.classList.remove("fading");
+        tapeEl.innerHTML = html;
+        return;
+      }
+
+      tapeEl.classList.add("fading");
+      tapeSwapTimeout = setTimeout(() => {
+        tapeEl.innerHTML = html;
+        tapeEl.classList.remove("fading");
+      }, 1400);
+    }
+
+    function startTapeTimer() {
+      clearInterval(tapeTimer);
+      tapeTimer = setInterval(() => {
+        if (!document.hidden && !tapePaused && !modalState) {
+          renderTapeBatch(true);
+        }
+      }, 7500);
+    }
+
+    function updateTapePool(visibleRows) {
+      const active = visibleRows.filter(r => r.count > 0);
+      tapePool = active.length ? active : visibleRows;
+      renderTapeBatch(false);
+    }
+
+    function populateDrawerContent(dr, r) {
+      const filtered = filterAndSortPapers(r.papers, pubMode);
+      dr.innerHTML = `
+        <td colspan="5">
+          <div class="drawer-head">
+            <h4>${r.subfield.toUpperCase()} · TOP 12M CS PUBS (${filtered.length} MATCHED · ${selectedQuarter}: ${r.count} PUBS · ${r.pubWeight.toFixed(1)}%)</h4>
+            ${filtered.length > 8 ? `<button class="more-btn" data-more-p>SHOW ALL (${filtered.length})</button>` : ""}
+          </div>
+          ${renderToggleBarHtml(pubMode)}
+          ${filtered.slice(0, 8).map(renderPaperItem).join("") || "<div class='meta'>NO MATCHING 12M PUBLICATIONS</div>"}
+        </td>
+      `;
+
+      dr.querySelector("[data-more-p]")?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openModal(r);
+      });
+
+      dr.querySelectorAll("[data-pub-mode]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          setPubMode(btn.dataset.pubMode);
+        });
+      });
+    }
+
+    function createDrawerRow(r) {
+      const dr = document.createElement("tr");
+      dr.className = "drawer";
+      populateDrawerContent(dr, r);
+      return dr;
+    }
+
+    function setPubMode(newMode) {
+      if (!newMode || pubMode === newMode) return;
+      pubMode = newMode;
+      if (activeDrawerRow && activeDrawerData) {
+        populateDrawerContent(activeDrawerRow, activeDrawerData);
+      }
+      if (modalState?.row) {
+        openModal(modalState.row);
+      }
+    }
+
+    function setRowCaret(tr, isOpen) {
+      if (!tr) return;
+      tr.classList.toggle("is-open", isOpen);
+      const symCell = tr.firstElementChild;
+      if (symCell) {
+        const sym = symCell.dataset.sym || symCell.textContent.replace(/^[▾▸]/, "");
+        symCell.textContent = `${isOpen ? "▾" : "▸"}${sym}`;
+      }
+    }
+
+    function toggleDrawerInPlace(tr, r, forceOpen = false) {
+      const prevTop = tr.getBoundingClientRect().top;
+      const wasOpen = openId === r.id;
+      if (forceOpen && wasOpen) return;
+
+      if (activeDrawerRow) {
+        activeDrawerRow.remove();
+        activeDrawerRow = null;
+        activeDrawerData = null;
+      }
+      if (activeParentRow) {
+        setRowCaret(activeParentRow, false);
+        activeParentRow = null;
+      }
+
+      if (wasOpen && !forceOpen) {
+        openId = null;
+      } else {
+        openId = r.id;
+        activeParentRow = tr;
+        activeDrawerData = r;
+        setRowCaret(tr, true);
+        activeDrawerRow = createDrawerRow(r);
+        tr.parentNode.insertBefore(activeDrawerRow, tr.nextSibling);
+      }
+
+      const newTop = tr.getBoundingClientRect().top;
+      if (newTop !== prevTop) {
+        window.scrollBy(0, newTop - prevTop);
+      }
+    }
+
+    function render() {
+      updateSortIndicators();
+
+      const { rows: allRows, totalCurrCount, totalCurrCites, baseQ } = computeRows();
+      const rows = allRows
+        .filter(r => r.count > 0)
+        .sort((a, b) => {
+          const va = a[sortKey];
+          const vb = b[sortKey];
+          if (typeof va === "string") return va.localeCompare(vb) * sortDir;
+          if (va === vb) return (b.count - a.count) || (b.citations - a.citations);
+          return (va - vb) * sortDir;
+        });
+
+      updateTapePool(rows);
+
+      const maxCount = Math.max(...rows.map(r => r.count), 1);
+      const maxCites = Math.max(...rows.map(r => r.citations), 1);
+      document.getElementById("status").textContent =
+        `${rows.length} TKRS · ${totalCurrCount.toLocaleString()} PUBS · ${compactNum(totalCurrCites)} CITES · ${selectedQuarter} (VS ${baseQ})`;
+
+      const tbody = document.getElementById("tbody");
+      const frag = document.createDocumentFragment();
+      activeDrawerRow = null;
+      activeParentRow = null;
+      activeDrawerData = null;
+      rowElements.clear();
+
+      for (const r of rows) {
+        const isOpen = openId === r.id;
+        const tr = document.createElement("tr");
+        tr.className = `row${isOpen ? " is-open" : ""}`;
+        rowElements.set(String(r.id), { tr, r });
+
+        const pubPri = r.count > 0 ? r.count.toLocaleString() : `<span class="flat">0</span>`;
+        const pubSub = r.count > 0 ? `${r.pubWeight.toFixed(1)}%` : `<span class="flat">0.0%</span>`;
+        const pubBarPct = Math.round((r.count / maxCount) * 100);
+
+        const citPri = r.citations > 0 ? compactNum(r.citations) : `<span class="flat">0</span>`;
+        const citSub = r.avgCites > 0 ? `${r.avgCites.toFixed(1)}/p` : `<span class="flat">0.0/p</span>`;
+        const citBarPct = Math.round((r.citations / maxCites) * 100);
+
+        const chgCls = r.pctChg > 0 ? "pos" : r.pctChg < 0 ? "neg" : "flat";
+        const arrow = r.pctChg > 0 ? "▲" : r.pctChg < 0 ? "▼" : "·";
+        const chgPri = `${arrow}${formatPct(r.pctChg)}`;
+        const chgSub = `${r.shareShift > 0 ? "+" : ""}${r.shareShift}<span class="lbl-desk"> bps</span>`;
+
+        tr.innerHTML = `
+          <td class="sym" data-sym="${r.symbol}">${isOpen ? "▾" : "▸"}${r.symbol}</td>
+          <td class="name-cell">${r.name}</td>
+          <td class="num depth-cell">
+            <div class="depth-bar depth-bar-amber" style="width:${pubBarPct}%"></div>
+            <div class="cell-stack">
+              <span class="pri">${pubPri}</span>
+              <span class="sub">${pubSub}</span>
+            </div>
+          </td>
+          <td class="num depth-cell">
+            <div class="depth-bar" style="width:${citBarPct}%"></div>
+            <div class="cell-stack">
+              <span class="pri">${citPri}</span>
+              <span class="sub">${citSub}</span>
+            </div>
+          </td>
+          <td class="num">
+            <div class="cell-stack">
+              <span class="pri ${chgCls}">${chgPri}</span>
+              <span class="sub">${chgSub}</span>
+            </div>
+          </td>
+        `;
+
+        tr.onclick = () => toggleDrawerInPlace(tr, r);
+        frag.appendChild(tr);
+
+        if (isOpen) {
+          activeParentRow = tr;
+          activeDrawerData = r;
+          activeDrawerRow = createDrawerRow(r);
+          frag.appendChild(activeDrawerRow);
+        }
+      }
+
+      tbody.innerHTML = "";
+      tbody.appendChild(frag);
+    }
+
+    // Pause flash timer on hover & click-to-jump to ticker row
+    const tapeWrap = document.getElementById("tape-wrap");
+    tapeWrap.addEventListener("mouseenter", () => { tapePaused = true; });
+    tapeWrap.addEventListener("mouseleave", () => { tapePaused = false; });
+    document.getElementById("tape").addEventListener("click", (e) => {
+      const item = e.target.closest("[data-jump]");
+      if (!item) return;
+      const entry = rowElements.get(item.dataset.jump);
+      if (!entry) return;
+      toggleDrawerInPlace(entry.tr, entry.r, true);
+      entry.tr.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+
+    // Modal controls
+    document.getElementById("modal-close").onclick = closeModal;
+    document.getElementById("modal").onclick = (e) => {
+      if (e.target === e.currentTarget) closeModal();
+    };
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modalState) closeModal();
+    });
+
+    // Single-metric sorting per column header
+    document.querySelectorAll("th[data-k]").forEach(th => {
+      th.onclick = () => {
+        const k = th.dataset.k;
+        sortDir = sortKey === k ? -sortDir : (k === "symbol" || k === "name" ? 1 : -1);
+        sortKey = k;
+        render();
+      };
+    });
+
+    fetch("openalex.json")
+      .then(async (res) => {
+        if (!res.ok) throw new Error("MISSING OPENALEX.JSON");
+        const data = await res.json();
+        rawTickers = Array.isArray(data) ? data : (data.tickers || []);
+        if (!rawTickers.length) throw new Error("EMPTY OPENALEX TICKER LIST");
+
+        quarters = Object.keys(rawTickers[0].byQuarter || {}).sort();
+        selectedQuarter = quarters[quarters.length - 1] || "";
+
+        render();
+        startTapeTimer();
+      })
+      .catch(err => {
+        document.getElementById("status").textContent = `ERR: ${err.message}`;
+      });
+  </script>
+</body>
+</html>
