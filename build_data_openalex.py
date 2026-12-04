@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 OPENALEX_OUTPUT_FILE = "data/openalex.json"
-OPENALEX_COUNTRY = "CA"     # All Canadian authors/institutions
+OPENALEX_COUNTRY = "CA"     # Canadian institutions
 OPENALEX_FIELD_ID = "17"    # Computer Science
 
 
@@ -57,8 +57,10 @@ def extract_cs_topics(w: dict) -> list[dict]:
         tid = short_id(t.get("id", ""))
         sub = t.get("subfield") or {}
         fld = t.get("field") or {}
+
         if not tid or tid in seen or short_id(fld.get("id", "")) != OPENALEX_FIELD_ID:
             continue
+
         seen.add(tid)
         out.append({
             "topic_id": tid,
@@ -78,7 +80,7 @@ def process_openalex() -> None:
     os.makedirs(os.path.dirname(OPENALEX_OUTPUT_FILE), exist_ok=True)
     from_date, complete_quarters = four_full_quarters_start()
     print(
-        f"Fetching Canadian primary-CS OpenAlex works from {from_date} to present "
+        f"Fetching Canadian university CS OpenAlex works from {from_date} to present "
         f"(complete QoQ window: {complete_quarters[0]}..{complete_quarters[-1]})...",
         flush=True,
     )
@@ -86,6 +88,8 @@ def process_openalex() -> None:
     url = "https://api.openalex.org/works"
     api_key = os.getenv("OPENALEX_API_KEY", "").strip()
     headers = {"User-Agent": "VarsityTicker/0.6"}
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
 
     seen_ids = set()
     papers = []
@@ -95,7 +99,9 @@ def process_openalex() -> None:
         params = {
             "filter": (
                 f"authorships.countries:{OPENALEX_COUNTRY},"
+                f"institutions.type:education,"
                 f"primary_topic.field.id:{OPENALEX_FIELD_ID},"
+                f"type:article|conference-paper|preprint,"
                 f"from_publication_date:{from_date}"
             ),
             "select": (
@@ -103,14 +109,13 @@ def process_openalex() -> None:
                 "authorships,primary_topic,topics,cited_by_count"
             ),
             "sort": "publication_date:desc",
-            "per_page": 200,
+            "per_page": 100,
             "cursor": cursor,
         }
-        if api_key:
-            params["api_key"] = api_key
 
         resp = requests.get(url, params=params, headers=headers, timeout=30)
-        resp.raise_for_status()
+        if not resp.ok:
+            raise RuntimeError(f"OpenAlex API {resp.status_code}: {resp.text}")
         payload = resp.json()
         batch = payload.get("results", [])
         cursor = (payload.get("meta") or {}).get("next_cursor")
@@ -128,9 +133,6 @@ def process_openalex() -> None:
             if not topics:
                 continue
 
-            pub_year = w.get("publication_year", 2026)
-            pub_date = w.get("publication_date", "")
-
             authors = []
             ca_insts = []
             for a in w.get("authorships") or []:
@@ -138,9 +140,19 @@ def process_openalex() -> None:
                 if name and len(authors) < 4:
                     authors.append(name)
                 for inst in a.get("institutions") or []:
-                    if inst.get("country_code") == OPENALEX_COUNTRY and inst.get("display_name"):
+                    if (
+                        inst.get("country_code") == OPENALEX_COUNTRY
+                        and inst.get("type") == "education"
+                        and inst.get("display_name")
+                    ):
                         if inst["display_name"] not in ca_insts:
                             ca_insts.append(inst["display_name"])
+
+            if not ca_insts:
+                continue
+
+            pub_year = w.get("publication_year", 2026)
+            pub_date = w.get("publication_date", "")
 
             papers.append({
                 "id": work_id,
@@ -155,12 +167,12 @@ def process_openalex() -> None:
                 "topics": topics,
             })
 
-        if len(papers) % 1000 < 200:
-            print(f"  Fetched {len(papers)} primary-CS papers so far...", flush=True)
+        if len(papers) % 1000 < 100:
+            print(f"  Fetched {len(papers)} university CS papers so far...", flush=True)
 
     with open(OPENALEX_OUTPUT_FILE, "w", encoding="utf-8") as out:
         json.dump(papers, out, separators=(",", ":"), ensure_ascii=False)
-    print(f"Saved {len(papers)} primary-CS papers to {OPENALEX_OUTPUT_FILE}", flush=True)
+    print(f"Saved {len(papers)} university CS papers to {OPENALEX_OUTPUT_FILE}", flush=True)
 
 
 if __name__ == "__main__":
