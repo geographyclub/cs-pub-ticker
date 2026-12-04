@@ -13,6 +13,20 @@ def short_id(uri: str) -> str:
     return (uri or "").rstrip("/").split("/")[-1]
 
 
+def extract_keywords(raw_keywords: list) -> list[str]:
+    out = []
+    for k in raw_keywords or []:
+        if isinstance(k, dict):
+            name = (k.get("display_name") or k.get("keyword") or "").strip()
+        elif isinstance(k, str):
+            name = k.strip()
+        else:
+            name = ""
+        if name:
+            out.append(name)
+    return out
+
+
 def sync_taxonomy():
     os.makedirs(os.path.dirname(TAXONOMY_FILE), exist_ok=True)
     print("Fetching OpenAlex Computer Science taxonomy (Field 17)...", flush=True)
@@ -47,6 +61,8 @@ def sync_taxonomy():
             taxonomy[tid] = {
                 "topic_id": tid,
                 "topic_name": t.get("display_name", tid),
+                "description": (t.get("description") or "").strip(),
+                "keywords": extract_keywords(t.get("keywords") or []),
                 "subfield_id": short_id(sub.get("id", "")),
                 "subfield_name": sub.get("display_name", "General CS"),
                 "field_id": short_id(fld.get("id", OPENALEX_FIELD_ID)),

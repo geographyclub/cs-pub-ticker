@@ -507,9 +507,6 @@
       <button data-lvl="subfield">2.SUBFIELD</button>
       <button data-lvl="topic" class="active">3.TOPIC</button>
       <span class="sep" aria-hidden="true"></span>
-      <button data-scope="primary" class="active">PRIMARY</button>
-      <button data-scope="all">ALL TOPICS</button>
-      <span class="sep" aria-hidden="true"></span>
       <button data-fund="funded" class="active">FUNDED</button>
       <button data-fund="unfunded" class="active">NO-NSERC</button>
     </div>
@@ -563,14 +560,13 @@
   <script>
     let nserc = [], openalex = [];
     let level = "topic";        // "field" | "subfield" | "topic"
-    let topicScope = "primary"; // "primary" | "all"
     let showFunded = true;
     let showUnfunded = true;
     let sortKey = "pubVol";
     let sortDir = -1;
 
     // Memoized aggregation cache
-    let cachedKey = "";
+    let cachedLevel = "";
     let cachedBaseRows = [];
     let quarterRange = "";
 
@@ -695,14 +691,8 @@
       return { id: t.topic_id, name: t.topic_name };
     }
 
-    function topicsFor(entry) {
-      const list = entry.topics || [];
-      return topicScope === "primary" ? list.slice(0, 1) : list;
-    }
-
     function getBaseRows() {
-      const cacheId = `${level}:${topicScope}`;
-      if (cachedKey === cacheId && cachedBaseRows.length) return cachedBaseRows;
+      if (cachedLevel === level && cachedBaseRows.length) return cachedBaseRows;
 
       // Use only completed quarters (< active calendar quarter) for apples-to-apples Q/Q
       const activeQ = currentQuarterStr();
@@ -737,10 +727,10 @@
         return map[info.id];
       };
 
-      // Pillar 1: NSERC Market Cap & Sector Weight
+      // Pillar 1: NSERC Market Cap & Sector Exposure (full grant amount per distinct bucket)
       for (const g of nserc) {
         const uniqueBuckets = new Map();
-        for (const t of topicsFor(g)) {
+        for (const t of g.topics || []) {
           const r = ensure(t);
           if (r) uniqueBuckets.set(r.id, r);
         }
@@ -748,10 +738,9 @@
 
         const amt = Number(g.amount) || 0;
         totalMcap += amt;
-        const share = amt / uniqueBuckets.size;
 
         for (const r of uniqueBuckets.values()) {
-          r.grantCap += share;
+          r.grantCap += amt;
           r.grants.push(g);
         }
       }
@@ -759,7 +748,7 @@
       // Pillar 2: OpenAlex Pub Vol, Pub Share & Share-Adjusted Q/Q
       for (const p of openalex) {
         const uniqueBuckets = new Map();
-        for (const t of topicsFor(p)) {
+        for (const t of p.topics || []) {
           const r = ensure(t);
           if (r) uniqueBuckets.set(r.id, r);
         }
@@ -806,7 +795,7 @@
         };
       });
 
-      cachedKey = cacheId;
+      cachedLevel = level;
       return cachedBaseRows;
     }
 
@@ -966,9 +955,6 @@
       document.querySelectorAll("[data-lvl]").forEach(b => {
         b.classList.toggle("active", b.dataset.lvl === level);
       });
-      document.querySelectorAll("[data-scope]").forEach(b => {
-        b.classList.toggle("active", b.dataset.scope === topicScope);
-      });
       document.querySelector('[data-fund="funded"]').classList.toggle("active", showFunded);
       document.querySelector('[data-fund="unfunded"]').classList.toggle("active", showUnfunded);
       updateSortIndicators();
@@ -1076,9 +1062,6 @@
 
     document.querySelectorAll("[data-lvl]").forEach(b => {
       b.onclick = () => { level = b.dataset.lvl; openId = null; render(); };
-    });
-    document.querySelectorAll("[data-scope]").forEach(b => {
-      b.onclick = () => { topicScope = b.dataset.scope; openId = null; render(); };
     });
     document.querySelector('[data-fund="funded"]').onclick = () => {
       showFunded = !showFunded;
