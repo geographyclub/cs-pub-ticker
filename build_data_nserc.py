@@ -1,37 +1,43 @@
 import csv
-import glob
 import json
 import os
-from typing import Dict, List
 from dotenv import load_dotenv
 from google import genai
 
 load_dotenv()
 
-NSERC_INPUT_PATTERN = "data/NSERC_FY*_Expenditures.csv"
+NSERC_INPUT_FILE = "data/NSERC_FY2025_Expenditures.csv"
 NSERC_OUTPUT_FILE = "data/nserc.json"
 TAXONOMY_FILE = "data/taxonomy.json"
 GEMINI_MODEL = "gemini-3.5-flash-lite"
 BATCH_SIZE = 25
+WEIGHTS_BY_LEN = {1: [1.0], 2: [0.7, 0.3], 3: [0.6, 0.25, 0.15]}
 
 client = genai.Client()
 
 
 def get_col(row: dict, *candidates: str, default: str = "") -> str:
     for key in candidates:
-        if key in row and row[key] is not None:
+        if row.get(key) is not None:
             return str(row[key]).strip()
     return default
 
 
-def parse_year(val: str) -> int | None:
-    digits = "".join(ch for ch in val if ch.isdigit())
-    return int(digits[:4]) if len(digits) >= 4 else None
+def is_strict_nserc_cs(row: dict) -> bool:
+    committee_code = get_col(row, "CommitteeCode")
+    subj_code = get_col(row, "ResearchSubjectCode")
+    for_codes = [c.strip() for c in get_col(row, "FieldOfResearchListCodes").split(";") if c.strip()]
+
+    return (
+        committee_code in {"1507", "198"}
+        or subj_code[:2] in {"26", "27", "28"}
+        or any(c.startswith(("46", "RDF102")) for c in for_codes)
+    )
 
 
-def classify_grants(records: List[dict], taxonomy: Dict[str, dict]) -> None:
+def classify_grants(records: list[dict], taxonomy: dict[str, dict]) -> None:
     valid_ids = sorted(taxonomy.keys())
-    by_subfield: Dict[str, List[str]] = {}
+    by_subfield: dict[str, list[str]] = {}
     for tid, info in taxonomy.items():
         header = f"{info['subfield_id']} ({info['subfield_name']})"
         by_subfield.setdefault(header, []).append(f"{tid}: {info['topic_name']}")
@@ -66,12 +72,17 @@ def classify_grants(records: List[dict], taxonomy: Dict[str, dict]) -> None:
     for start in range(0, total, BATCH_SIZE):
         chunk = records[start : start + BATCH_SIZE]
         payload = [
-            {"idx": i, "title": r["title"], "abstract": r["_context"][:600]}
+            {
+                "idx": i,
+                "title": r["title"],
+                "abstract": f"{r.pop('_summary', '')}\nKeywords: {', '.join(r['keywords'])}"[:600],
+            }
             for i, r in enumerate(chunk)
         ]
         prompt = (
-            "Map each Canadian Computer Science NSERC grant to 1 (or at most 2) "
-            "exact OpenAlex Topic IDs from the catalog below. Return an entry for every idx.\n\n"
+            "Map each Canadian Computer Science NSERC grant to 1 to 3 ranked "
+            "exact OpenAlex Topic IDs from the catalog below (primary topic first, followed by up to 2 secondary topics). "
+            "Return an entry for every idx.\n\n"
             f"OPENALEX CS TOPIC CATALOG:\n{catalog_text}\n\n"
             f"GRANTS TO CLASSIFY:\n{json.dumps(payload, ensure_ascii=False)}"
         )
@@ -87,7 +98,7 @@ def classify_grants(records: List[dict], taxonomy: Dict[str, dict]) -> None:
             )
             parsed = json.loads(resp.text).get("results", [])
             by_idx = {
-                item["idx"]: [tid for tid in item.get("topic_ids", []) if tid in taxonomy][:2]
+                item["idx"]: [tid for tid in dict.fromkeys(item.get("topic_ids", [])) if tid in taxonomy][:3]
                 for item in parsed
                 if isinstance(item, dict) and "idx" in item
             }
@@ -101,152 +112,61 @@ def classify_grants(records: List[dict], taxonomy: Dict[str, dict]) -> None:
                         "subfield_name": taxonomy[tid]["subfield_name"],
                         "field_id": taxonomy[tid]["field_id"],
                         "field_name": taxonomy[tid]["field_name"],
-                        "score": round(1.0 / len(chosen), 3),
+                        "score": w,
                     }
-                    for tid in chosen
+                    for tid, w in zip(chosen, WEIGHTS_BY_LEN[len(chosen)])
                 ]
         except Exception as e:
             print(f"  Batch error ({start + 1}–{start + len(chunk)}): {e}", flush=True)
             for rec in chunk:
                 rec["topics"] = []
 
-    for rec in records:
-        rec.pop("_context", None)
 
-
-def process_nserc():
+def process_nserc() -> None:
     if not os.path.exists(TAXONOMY_FILE):
         print(f"Missing {TAXONOMY_FILE}. Run 'python build_taxonomy.py' first.")
+        return
+
+    if not os.path.exists(NSERC_INPUT_FILE):
+        print(f"Missing {NSERC_INPUT_FILE}.")
         return
 
     with open(TAXONOMY_FILE, encoding="utf-8") as f:
         taxonomy = json.load(f)
 
-    os.makedirs(os.path.dirname(NSERC_OUTPUT_FILE), exist_ok=True)
-    grouped: Dict[str, dict] = {}
-    raw_row_count = 0
-    csv_files = sorted(glob.glob(NSERC_INPUT_PATTERN))
-
-    if not csv_files:
-        print(f"No NSERC CSVs found matching '{NSERC_INPUT_PATTERN}'.")
-        return
-
-    for path in csv_files:
-        print(f"Scanning {path}...", flush=True)
-        with open(path, encoding="utf-8-sig", errors="replace") as f:
-            reader = csv.DictReader(f)
-            for row in reader:
-                inst = get_col(row, "Institution-Établissement", default="Unknown")
-                dept = get_col(row, "Department-Département")
-                committee_code = get_col(row, "CommitteeCode")
-                committee_name = get_col(row, "CommitteeNameEN")
-                subj_code = get_col(row, "ResearchSubjectCode")
-                subj_group = get_col(row, "ResearchSubjectGroupEN", "ResearchSubjectEN")
-                for_codes = get_col(row, "FieldOfResearchListCodes")
-
-                is_cs = (
-                    committee_code == "1507"
-                    or "1507" in committee_name
-                    or "Computer" in dept
-                    or "Computer" in committee_name
-                    or "Computer" in subj_group
-                    or "Information and computing" in subj_group
-                    or subj_code.startswith("27")
-                    or any(c.strip().startswith("46") for c in for_codes.split(";") if c.strip())
-                )
-                if not is_cs:
-                    continue
-
-                raw_row_count += 1
-                title = get_col(row, "ApplicationTitle")
-                summary = get_col(row, "ApplicationSummary")
-                keywords = get_col(row, "Keywords")
-                program = get_col(row, "ProgramNameEN", "ProgramEN", "ProgramID")
-                amount_raw = get_col(row, "AwardAmount", default="0").replace("$", "").replace(",", "")
-                amount = float(amount_raw) if amount_raw else 0.0
-
-                fy_raw = get_col(row, "FiscalYear-Exercice financier", default="2025")
-                fy = parse_year(fy_raw) or 2025
-
-                # Capture explicit award start/end columns if present in the CSV
-                explicit_start = parse_year(get_col(row, "AwardStartDate", "StartDate", "CompetitionYear-Année de concours"))
-                explicit_end = parse_year(get_col(row, "AwardEndDate", "EndDate"))
-
-                pi = get_col(row, "Name-Nom", default="Unknown")
-                app_id = get_col(row, "ApplicationID")
-                group_key = app_id if app_id else f"FALLBACK::{pi}::{inst}::{title[:80]}"
-
-                context = f"{summary}\nKeywords: {keywords}".strip()
-
-                if group_key not in grouped:
-                    grouped[group_key] = {
-                        "id": app_id or f"G-{fy}-{len(grouped)}",
-                        "title": title,
-                        "pi": pi,
-                        "institution": inst,
-                        "program": program,
-                        "amount": 0.0,
-                        "fy_amounts": {},
-                        "explicit_starts": [],
-                        "explicit_ends": [],
-                        "_context": context,
-                    }
-
-                entry = grouped[group_key]
-                entry["amount"] += amount
-                entry["fy_amounts"][fy] = round(entry["fy_amounts"].get(fy, 0.0) + amount, 2)
-
-                if explicit_start:
-                    entry["explicit_starts"].append(explicit_start)
-                if explicit_end:
-                    entry["explicit_ends"].append(explicit_end)
-                if len(context) > len(entry["_context"]):
-                    entry["_context"] = context
-                if not entry["program"] and program:
-                    entry["program"] = program
-
     grants = []
-    for entry in grouped.values():
-        fys = sorted(entry["fy_amounts"].keys())
-        start_fy = min([*fys, *entry["explicit_starts"]])
-        end_fy = max([*fys, *entry["explicit_ends"]])
-        duration_years = (end_fy - start_fy) + 1
+    print(f"Scanning {NSERC_INPUT_FILE}...", flush=True)
+    with open(NSERC_INPUT_FILE, encoding="utf-8-sig", errors="replace") as f:
+        for row in csv.DictReader(f):
+            if not is_strict_nserc_cs(row):
+                continue
 
-        # NSERC FY runs Apr 1 (FY-Q2) through Mar 31 ((FY+1)-Q1)
-        start_quarter = f"{start_fy}-Q2"
-        end_quarter = f"{end_fy + 1}-Q1"
+            amount_raw = get_col(row, "AwardAmount", default="0").replace("$", "").replace(",", "")
+            fy_raw = get_col(row, "FiscalYear-Exercice financier", default="2025")
+            fy = int(fy_raw[:4]) if fy_raw[:4].isdigit() else 2025
+            comp_raw = get_col(row, "CompetitionYear-Année de concours")
+            comp_year = int(comp_raw[:4]) if comp_raw[:4].isdigit() else fy
 
-        grants.append({
-            "id": entry["id"],
-            "title": entry["title"],
-            "amount": round(entry["amount"], 2),
-            "pi": entry["pi"],
-            "institution": entry["institution"],
-            "program": entry["program"],
-            "quarter": start_quarter,          # backward-compatible with existing UI
-            "start_quarter": start_quarter,
-            "end_quarter": end_quarter,
-            "start_fy": start_fy,
-            "end_fy": end_fy,
-            "duration_years": duration_years,
-            "payments": [
-                {"fy": fy, "quarter": f"{fy}-Q2", "amount": amt}
-                for fy, amt in sorted(entry["fy_amounts"].items())
-            ],
-            "_context": entry["_context"],
-        })
+            grants.append({
+                "id": get_col(row, "ApplicationID", default=f"G-{fy}-{len(grants)}"),
+                "fy": fy,
+                "comp_year": comp_year,
+                "amount": float(amount_raw) if amount_raw else 0.0,
+                "pi": get_col(row, "Name-Nom", default="Unknown"),
+                "institution": get_col(row, "Institution-Établissement", default="Unknown"),
+                "program": get_col(row, "ProgramNameEN"),
+                "title": get_col(row, "ApplicationTitle"),
+                "keywords": [k.strip() for k in get_col(row, "Keywords").split(";") if k.strip()],
+                "_summary": get_col(row, "ApplicationSummary"),
+            })
 
-    grants.sort(key=lambda g: (g["start_fy"], -g["amount"]))
-    print(
-        f"Consolidated {raw_row_count} expenditure rows into {len(grants)} unique grants. "
-        "Mapping to OpenAlex Topics...",
-        flush=True,
-    )
+    print(f"Found {len(grants)} strict FY2025 NSERC CS grants. Mapping to OpenAlex Topics...", flush=True)
     classify_grants(grants, taxonomy)
 
+    os.makedirs(os.path.dirname(NSERC_OUTPUT_FILE), exist_ok=True)
     with open(NSERC_OUTPUT_FILE, "w", encoding="utf-8") as out:
-        json.dump(grants, out, indent=2, ensure_ascii=False)
-    print(f"Saved {len(grants)} unique Canadian CS grants to {NSERC_OUTPUT_FILE}", flush=True)
+        json.dump(grants, out, separators=(",", ":"), ensure_ascii=False)
+    print(f"Saved {len(grants)} grants to {NSERC_OUTPUT_FILE}", flush=True)
 
 
 if __name__ == "__main__":
