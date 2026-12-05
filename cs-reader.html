@@ -100,13 +100,40 @@
       gap: clamp(3.5rem, 6vw, 5rem);
     }
 
+    .section-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem 1rem;
+      margin-bottom: 1.5rem;
+    }
+
     .section-kicker {
       font-size: 0.72rem;
       font-weight: 800;
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: #6e6e67;
-      margin-bottom: 1.5rem;
+    }
+
+    .shuffle-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #111111;
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+      text-decoration-thickness: 1.5px;
+    }
+
+    .shuffle-btn:hover {
+      color: #555550;
     }
 
     .seed-compact-meta {
@@ -209,7 +236,6 @@
         "topics",
         "keywords",
         "referenced_works",
-        "related_works",
         "funders",
         "open_access",
         "abstract_inverted_index",
@@ -229,11 +255,23 @@
           ? str.replace(/\b([a-zA-Z])(\S*)/g, (_, first, rest) => first.toUpperCase() + rest)
           : "";
 
-      function getTwelveMonthsAgoIsoDate() {
-        const d = new Date();
-        d.setFullYear(d.getFullYear() - 1);
-        return d.toISOString().slice(0, 10);
-      }
+      const dateHelpers = {
+        daysAgo(days) {
+          const d = new Date();
+          d.setDate(d.getDate() - days);
+          return d.toISOString().slice(0, 10);
+        },
+        monthsAgo(months) {
+          const d = new Date();
+          d.setMonth(d.getMonth() - months);
+          return d.toISOString().slice(0, 10);
+        },
+        yearsAgo(years) {
+          const d = new Date();
+          d.setFullYear(d.getFullYear() - years);
+          return d.toISOString().slice(0, 10);
+        }
+      };
 
       function buildUrl(path = "", params = {}) {
         const url = new URL(`${API_BASE}${path}`);
@@ -246,7 +284,348 @@
       }
 
       /* ============================================================================
-         1. OPENALEX GRAPH & METADATA QUERY FUNCTIONS
+         1. ATOMIC OPENALEX FILTERS & COMBINER / RANDOMIZER
+         ============================================================================ */
+
+      const OPENALEX_ATOMIC_FILTERS = [
+        // 1. CITATION GRAPH
+        {
+          id: "cites-seed",
+          group: "graph",
+          label: "Citing Works",
+          clause: (seed) => `cites:${seed.id}`
+        },
+        {
+          id: "cited-by-seed",
+          group: "graph",
+          label: "Cited by Seed",
+          clause: (seed) => `cited_by:${seed.id}`
+        },
+        {
+          id: "related-to-seed",
+          group: "graph",
+          label: "Related Works",
+          clause: (seed) => `related_to:${seed.id}`
+        },
+        {
+          id: "shared-refs",
+          group: "graph",
+          label: "Shared Refs",
+          clause: (seed) =>
+            seed.refs.size ? `cites:${Array.from(seed.refs).slice(0, 25).join("|")}` : null
+        },
+
+        // 2. RELATIONAL OVERLAPS
+        {
+          id: "shared-topic",
+          group: "subject",
+          label: "Shared Topic",
+          clause: (seed) =>
+            seed.topics.size ? `topics.id:${Array.from(seed.topics.keys()).join("|")}` : null
+        },
+        {
+          id: "shared-primary-topic",
+          group: "subject",
+          label: "Shared Primary Topic",
+          clause: (seed) => (seed.primaryTopicId ? `primary_topic.id:${seed.primaryTopicId}` : null)
+        },
+        {
+          id: "shared-subfield",
+          group: "subject",
+          label: "Shared Subfield",
+          clause: (seed) => (seed.subfieldId ? `primary_topic.subfield.id:${seed.subfieldId}` : null)
+        },
+        {
+          id: "shared-keyword",
+          group: "subject",
+          label: "Shared Keyword",
+          clause: (seed) =>
+            seed.keywordIds.size ? `keywords.id:${Array.from(seed.keywordIds).join("|")}` : null
+        },
+        {
+          id: "shared-author",
+          group: "people",
+          label: "Shared Author",
+          clause: (seed) =>
+            seed.authors.size ? `author.id:${Array.from(seed.authors.keys()).join("|")}` : null
+        },
+        {
+          id: "shared-institution",
+          group: "org",
+          label: "Shared Institution",
+          clause: (seed) =>
+            seed.institutions.size
+              ? `authorships.institutions.id:${Array.from(seed.institutions.keys()).join("|")}`
+              : null
+        },
+        {
+          id: "shared-country",
+          group: "geo",
+          label: "Shared Country",
+          clause: (seed) =>
+            seed.countries.size ? `authorships.countries:${Array.from(seed.countries).join("|")}` : null
+        },
+        {
+          id: "shared-venue",
+          group: "venue",
+          label: "Shared Venue",
+          clause: (seed) => (seed.venueId ? `primary_location.source.id:${seed.venueId}` : null)
+        },
+        {
+          id: "shared-funder",
+          group: "funding",
+          label: "Shared Funder",
+          clause: (seed) =>
+            seed.funders.size ? `funders.id:${Array.from(seed.funders.keys()).join("|")}` : null
+        },
+        {
+          id: "shared-year",
+          group: "time",
+          label: "Same Year",
+          clause: (seed) => (seed.year ? `publication_year:${seed.year}` : null)
+        },
+
+        // 3. TIME WINDOWS
+        {
+          id: "last-30-days",
+          group: "time",
+          label: "Last 30 Days",
+          clause: (_, helpers) => `from_publication_date:${helpers.daysAgo(30)}`
+        },
+        {
+          id: "last-6-months",
+          group: "time",
+          label: "Last 6 Months",
+          clause: (_, helpers) => `from_publication_date:${helpers.monthsAgo(6)}`
+        },
+        {
+          id: "last-12-months",
+          group: "time",
+          label: "Last 12 Months",
+          clause: (_, helpers) => `from_publication_date:${helpers.monthsAgo(12)}`
+        },
+        {
+          id: "last-3-years",
+          group: "time",
+          label: "Last 3 Years",
+          clause: (_, helpers) => `from_publication_date:${helpers.yearsAgo(3)}`
+        },
+        {
+          id: "pre-seed-era",
+          group: "time",
+          label: "Before Seed Year",
+          clause: (seed) => (seed.year ? `to_publication_date:${seed.year - 1}-12-31` : null)
+        },
+
+        // 4. IMPACT & SCALE THRESHOLDS
+        {
+          id: "citations-10-plus",
+          group: "impact",
+          label: "10+ Citations",
+          clause: () => `cited_by_count:>9`
+        },
+        {
+          id: "citations-100-plus",
+          group: "impact",
+          label: "100+ Citations",
+          clause: () => `cited_by_count:>99`
+        },
+        {
+          id: "citations-1000-plus",
+          group: "impact",
+          label: "1,000+ Citations",
+          clause: () => `cited_by_count:>999`
+        },
+        {
+          id: "solo-author",
+          group: "team",
+          label: "Solo Author",
+          clause: () => `authors_count:1`
+        },
+        {
+          id: "large-collaboration",
+          group: "team",
+          label: "Large Team",
+          clause: () => `authors_count:>9`
+        },
+        {
+          id: "international-collab",
+          group: "geo",
+          label: "Multi-Country",
+          clause: () => `countries_distinct_count:>1`
+        },
+
+        // 5. DOCUMENT TYPE & SECTOR
+        {
+          id: "type-article",
+          group: "type",
+          label: "Articles",
+          clause: () => `type:article`
+        },
+        {
+          id: "type-review",
+          group: "type",
+          label: "Surveys & Reviews",
+          clause: () => `type:review`
+        },
+        {
+          id: "type-preprint",
+          group: "type",
+          label: "Preprints",
+          clause: () => `type:preprint`
+        },
+        {
+          id: "type-dataset",
+          group: "type",
+          label: "Datasets",
+          clause: () => `type:dataset`
+        },
+        {
+          id: "industry-affiliated",
+          group: "sector",
+          label: "Industry Affiliated",
+          clause: () => `authorships.institutions.type:company`
+        },
+        {
+          id: "academic-affiliated",
+          group: "sector",
+          label: "University Affiliated",
+          clause: () => `authorships.institutions.type:education`
+        },
+
+        // 6. ACCESS, QUALITY & COMPLETENESS
+        {
+          id: "open-access",
+          group: "access",
+          label: "Open Access",
+          clause: () => `is_oa:true`
+        },
+        {
+          id: "diamond-or-gold-oa",
+          group: "access",
+          label: "Diamond or Gold OA",
+          clause: () => `open_access.oa_status:diamond|gold`
+        },
+        {
+          id: "has-pdf",
+          group: "access",
+          label: "Direct PDF",
+          clause: () => `has_pdf_url:true`
+        },
+        {
+          id: "has-fulltext",
+          group: "access",
+          label: "Full Text Indexed",
+          clause: () => `has_fulltext:true`
+        },
+        {
+          id: "has-abstract",
+          group: "quality",
+          label: "Has Abstract",
+          clause: () => `has_abstract:true`
+        },
+        {
+          id: "core-venue",
+          group: "venue",
+          label: "Core Venue",
+          clause: () => `primary_location.source.is_core:true`
+        },
+        {
+          id: "not-retracted",
+          group: "quality",
+          label: "Non-Retracted",
+          clause: () => `is_retracted:false`
+        },
+        {
+          id: "english-only",
+          group: "language",
+          label: "English",
+          clause: () => `language:en`
+        }
+      ];
+
+      const OPENALEX_SORT_OPTIONS = [
+        { id: "most-cited", label: "Top", sort: "cited_by_count:desc" },
+        { id: "newest", label: "Newest", sort: "publication_date:desc" },
+        { id: "oldest", label: "Earliest", sort: "publication_date:asc" },
+        { id: "most-refs", label: "Reference-Heavy", sort: "referenced_works_count:desc" }
+      ];
+
+      const FILTER_MAP = new Map(OPENALEX_ATOMIC_FILTERS.map((f) => [f.id, f]));
+
+      function combineFilters(seedProfile, filterIds, sortId = "most-cited") {
+        const activeFilters = filterIds
+          .map((id) => FILTER_MAP.get(id))
+          .filter(Boolean);
+
+        const sortObj =
+          OPENALEX_SORT_OPTIONS.find((s) => s.id === sortId) || OPENALEX_SORT_OPTIONS[0];
+
+        const clauses = [];
+        const labels = [];
+
+        activeFilters.forEach((f) => {
+          const c = f.clause(seedProfile, dateHelpers);
+          if (c) {
+            clauses.push(c);
+            labels.push(f.label);
+          }
+        });
+
+        // Prepend sort prefix ("Top", "Newest", "Earliest", or "Reference-Heavy") to the first label
+        const titleParts = [...labels];
+        if (titleParts.length > 0 && sortObj.label) {
+          titleParts[0] = `${sortObj.label} ${titleParts[0]}`;
+        }
+
+        return {
+          title: titleParts.join(" · ") || "Discovered Works",
+          includeCitesSeed: !filterIds.includes("cites-seed"),
+          url: buildUrl("", {
+            filter: clauses.join(","),
+            sort: sortObj.sort,
+            per_page: 10,
+            select: SELECT_FIELDS
+          })
+        };
+      }
+
+      function randomizeFilterCombination(seedProfile) {
+        const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+        // Always anchor on a valid graph connection so results stay tied to the seed paper
+        const graphCandidates = OPENALEX_ATOMIC_FILTERS.filter(
+          (f) => f.group === "graph" && f.clause(seedProfile, dateHelpers)
+        );
+        const chosen = [];
+        const usedGroups = new Set();
+
+        if (graphCandidates.length > 0) {
+          const g = pickRandom(graphCandidates);
+          chosen.push(g.id);
+          usedGroups.add(g.group);
+        }
+
+        // Pick 1 to 2 extra non-conflicting filters from distinct groups
+        const secondaryPool = OPENALEX_ATOMIC_FILTERS.filter(
+          (f) => !usedGroups.has(f.group) && f.clause(seedProfile, dateHelpers)
+        );
+
+        const extraCount = Math.random() < 0.55 ? 2 : 1;
+        for (let i = 0; i < extraCount && secondaryPool.length > 0; i++) {
+          const available = secondaryPool.filter((f) => !usedGroups.has(f.group));
+          if (available.length === 0) break;
+          const next = pickRandom(available);
+          chosen.push(next.id);
+          usedGroups.add(next.group);
+        }
+
+        const sortChoice = pickRandom(OPENALEX_SORT_OPTIONS).id;
+        return combineFilters(seedProfile, chosen, sortChoice);
+      }
+
+      /* ============================================================================
+         2. OPENALEX QUERY FUNCTIONS
          ============================================================================ */
 
       async function querySeedWork(seedId) {
@@ -257,70 +636,15 @@
         return res.json();
       }
 
-      async function queryRelatedWorks(seed) {
-        const ids = (seed.related_works || []).map(stripPrefix).slice(0, 10);
-        if (ids.length === 0) return [];
-        const res = await fetch(
-          buildUrl("", {
-            filter: `openalex:${ids.join("|")}`,
-            per_page: 10,
-            select: SELECT_FIELDS
-          })
-        );
+      async function queryByFilterSpec(spec) {
+        const res = await fetch(spec.url);
         if (!res.ok) return [];
         const data = await res.json();
         return data.results || [];
       }
 
-      async function queryHighImpactRecentCitingWorks(seed, seedProfile) {
-        const seedShortId = stripPrefix(seed.id);
-        if (!seedShortId) return [];
-
-        const fromDate = getTwelveMonthsAgoIsoDate();
-        const filterClauses = [
-          `cites:${seedShortId}`,
-          `from_publication_date:${fromDate}`
-        ];
-
-        const topicIds = Array.from(seedProfile.topics.keys());
-        const keywordIds = Array.from(seedProfile.keywordIds);
-
-        // Apply OpenAlex filter when only one dimension exists; when both exist,
-        // fetch a broader candidate pool and enforce the OR condition (shared keyword OR shared topic) client-side.
-        if (topicIds.length > 0 && keywordIds.length === 0) {
-          filterClauses.push(`topics.id:${topicIds.join("|")}`);
-        } else if (keywordIds.length > 0 && topicIds.length === 0) {
-          filterClauses.push(`keywords.id:${keywordIds.join("|")}`);
-        }
-
-        const res = await fetch(
-          buildUrl("", {
-            filter: filterClauses.join(","),
-            sort: "cited_by_count:desc",
-            per_page: 50,
-            select: SELECT_FIELDS
-          })
-        );
-        if (!res.ok) return [];
-        const data = await res.json();
-        const candidates = data.results || [];
-
-        if (topicIds.length === 0 && keywordIds.length === 0) {
-          return candidates.slice(0, 10);
-        }
-
-        const filtered = candidates.filter((work) => {
-          const targetProfile = extractMetadataProfile(work);
-          const hasSharedTopic = intersectMaps(seedProfile.topics, targetProfile.topics).length > 0;
-          const hasSharedKeyword = intersectMaps(seedProfile.keywords, targetProfile.keywords).length > 0;
-          return hasSharedTopic || hasSharedKeyword;
-        });
-
-        return filtered.slice(0, 10);
-      }
-
       /* ============================================================================
-         2. METADATA EXTRACTION & SHARED POINTS
+         3. METADATA EXTRACTION & SHARED POINTS
          ============================================================================ */
 
       function reconstructTruncatedAbstract(invertedIndex, maxWords = 110) {
@@ -384,11 +708,15 @@
           }
         });
 
+        const primaryTopic = work.primary_topic || (work.topics && work.topics[0]) || null;
+
         return {
           id: stripPrefix(work.id),
           year: work.publication_year || null,
           venue: work.primary_location?.source?.display_name || null,
           venueId: stripPrefix(work.primary_location?.source?.id),
+          primaryTopicId: primaryTopic ? stripPrefix(primaryTopic.id) : null,
+          subfieldId: primaryTopic?.subfield?.id ? stripPrefix(primaryTopic.subfield.id) : null,
           abstractInvertedIndex: work.abstract_inverted_index || null,
           citedByCount: typeof work.cited_by_count === "number" ? work.cited_by_count : 0,
           authors,
@@ -513,7 +841,7 @@
       }
 
       /* ============================================================================
-         3. RENDERING
+         4. RENDERING
          ============================================================================ */
 
       function formatTitleWithYear(work) {
@@ -591,20 +919,12 @@
         return section;
       }
 
-      function renderWorksSection(title, works, seedProfile, emptyMessage, options = {}) {
-        const section = document.createElement("section");
-
-        const kicker = document.createElement("div");
-        kicker.className = "section-kicker";
-        kicker.textContent = title;
-        section.appendChild(kicker);
-
+      function renderPaperList(works, seedProfile, options = {}) {
         if (!works || works.length === 0) {
           const empty = document.createElement("p");
           empty.className = "status-text";
-          empty.textContent = emptyMessage;
-          section.appendChild(empty);
-          return section;
+          empty.textContent = "No works matched this filter combination.";
+          return empty;
         }
 
         const list = document.createElement("div");
@@ -627,7 +947,60 @@
           list.appendChild(article);
         });
 
-        section.appendChild(list);
+        return list;
+      }
+
+      function renderDynamicWorksSection(initialSpec, initialWorks, seedProfile) {
+        const section = document.createElement("section");
+
+        const headerRow = document.createElement("div");
+        headerRow.className = "section-header-row";
+
+        const kicker = document.createElement("div");
+        kicker.className = "section-kicker";
+        kicker.textContent = initialSpec.title;
+
+        const shuffleBtn = document.createElement("button");
+        shuffleBtn.type = "button";
+        shuffleBtn.className = "shuffle-btn";
+        shuffleBtn.textContent = "Randomize Filters";
+
+        headerRow.appendChild(kicker);
+        headerRow.appendChild(shuffleBtn);
+        section.appendChild(headerRow);
+
+        const bodyContainer = document.createElement("div");
+        bodyContainer.appendChild(
+          renderPaperList(initialWorks, seedProfile, {
+            includeCitesSeed: initialSpec.includeCitesSeed
+          })
+        );
+        section.appendChild(bodyContainer);
+
+        shuffleBtn.addEventListener("click", async () => {
+          shuffleBtn.disabled = true;
+          bodyContainer.innerHTML = `<p class="status-text">Querying randomized filter combination…</p>`;
+
+          let results = [];
+          let activeSpec = null;
+
+          // Retry up to 3 times if a random combination returns 0 papers
+          for (let attempt = 0; attempt < 3; attempt++) {
+            activeSpec = randomizeFilterCombination(seedProfile);
+            kicker.textContent = activeSpec.title;
+            results = await queryByFilterSpec(activeSpec);
+            if (results.length > 0) break;
+          }
+
+          bodyContainer.innerHTML = "";
+          bodyContainer.appendChild(
+            renderPaperList(results, seedProfile, {
+              includeCitesSeed: activeSpec ? activeSpec.includeCitesSeed : true
+            })
+          );
+          shuffleBtn.disabled = false;
+        });
+
         return section;
       }
 
@@ -645,30 +1018,18 @@
 
           const seedProfile = extractMetadataProfile(seed);
 
-          const [relatedWorks, highImpactRecentCiting] = await Promise.all([
-            queryRelatedWorks(seed),
-            queryHighImpactRecentCitingWorks(seed, seedProfile)
-          ]);
+          // Initial filter combination: Citing Works + Shared Topic + Last 12 Months, sorted by Most Cited
+          const initialSpec = combineFilters(
+            seedProfile,
+            ["cites-seed", "shared-topic", "last-12-months"],
+            "most-cited"
+          );
+          const initialWorks = await queryByFilterSpec(initialSpec);
 
           contentRoot.innerHTML = "";
           contentRoot.appendChild(renderSeedDetailsSection(seedProfile));
           contentRoot.appendChild(
-            renderWorksSection(
-              "Related Works",
-              relatedWorks,
-              seedProfile,
-              "No related works returned for this paper.",
-              { includeCitesSeed: true }
-            )
-          );
-          contentRoot.appendChild(
-            renderWorksSection(
-              "Top Citing Works · Shared Topic or Keyword · Last 12 Months",
-              highImpactRecentCiting,
-              seedProfile,
-              "No top citing works with shared topics or keywords in the last 12 months.",
-              { includeCitesSeed: false }
-            )
+            renderDynamicWorksSection(initialSpec, initialWorks, seedProfile)
           );
         } catch (err) {
           seedTitle.textContent = "Unable to load OpenAlex record";
