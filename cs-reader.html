@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The CS Reader</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800;900&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    }
+
+    html {
+      background-color: #faf9f6;
+      color: #111111;
+      -webkit-font-smoothing: antialiased;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      max-width: 74rem;
+      margin: 0 auto;
+      padding: 0 clamp(1.25rem, 4vw, 3.5rem) 10rem;
+    }
+
+    .seed-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background-color: rgba(250, 249, 246, 0.96);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      margin: 0 calc(-1 * clamp(1.25rem, 4vw, 3.5rem));
+      padding: clamp(1.25rem, 2.5vw, 2rem) clamp(1.25rem, 4vw, 3.5rem) 0.6rem;
+    }
+
+    .seed-header-inner {
+      max-width: 67rem;
+      margin: 0 auto;
+    }
+
+    .seed-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .site-brand {
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #111111;
+    }
+
+    .seed-kicker {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #555552;
+    }
+
+    .seed-title,
+    .paper-title {
+      font-size: clamp(1.3rem, 2.35vw, 1.85rem);
+      font-weight: 800;
+      line-height: 1.16;
+      letter-spacing: -0.025em;
+      color: #111111;
+    }
+
+    .title-link {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .title-link:hover {
+      color: #000000;
+      text-decoration: underline;
+      text-underline-offset: 0.16em;
+      text-decoration-thickness: 1.5px;
+    }
+
+    main {
+      margin-top: 0.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(3.5rem, 6vw, 5rem);
+    }
+
+    .section-kicker {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #6e6e67;
+      margin-bottom: 1.5rem;
+    }
+
+    .seed-compact-meta {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #4f4f4a;
+      max-width: 78ch;
+    }
+
+    .seed-summary {
+      margin-top: 0.5rem;
+      max-width: 78ch;
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      font-weight: 400;
+      color: #555550;
+      display: -webkit-box;
+      -webkit-line-clamp: 5;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .seed-summary:empty {
+      display: none;
+    }
+
+    .paper-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+    }
+
+    .related-points {
+      margin-top: 0.65rem;
+      max-width: 78ch;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      font-size: 0.8125rem;
+      line-height: 1.48;
+      color: #4a4a45;
+    }
+
+    .related-points li {
+      padding-left: 0.85rem;
+      position: relative;
+    }
+
+    .related-points li::before {
+      content: "·";
+      position: absolute;
+      left: 0;
+      font-weight: 800;
+      color: #111111;
+    }
+
+    .pt-label {
+      font-weight: 700;
+      color: #111111;
+    }
+
+    .pt-text {
+      color: #1f1f1c;
+    }
+
+    .status-text {
+      font-size: 0.95rem;
+      font-weight: 400;
+      color: #6e6e67;
+    }
+  </style>
+</head>
+<body>
+  <header class="seed-header" id="seedHeader">
+    <div class="seed-header-inner">
+      <div class="seed-topbar">
+        <div class="site-brand">The CS Reader</div>
+        <div class="seed-kicker" id="seedKicker">Seed Work · OpenAlex</div>
+      </div>
+      <h1 class="seed-title" id="seedTitle">Loading seed paper…</h1>
+    </div>
+  </header>
+
+  <main id="contentRoot">
+    <p class="status-text">Fetching works and relational connections from OpenAlex…</p>
+  </main>
+
+  <script>
+    (() => {
+      const API_BASE = "https://api.openalex.org/works";
+      const SELECT_FIELDS = [
+        "id",
+        "title",
+        "publication_year",
+        "cited_by_count",
+        "authorships",
+        "primary_location",
+        "primary_topic",
+        "topics",
+        "keywords",
+        "referenced_works",
+        "related_works",
+        "funders",
+        "open_access",
+        "abstract_inverted_index",
+        "doi"
+      ].join(",");
+
+      const DEFAULT_SEED_ID = "W2741809807";
+
+      const seedKicker = document.getElementById("seedKicker");
+      const seedTitle = document.getElementById("seedTitle");
+      const contentRoot = document.getElementById("contentRoot");
+
+      const stripPrefix = (url) => (url ? url.replace("https://openalex.org/", "") : "");
+
+      const toTitleCase = (str) =>
+        str
+          ? str.replace(/\b([a-zA-Z])(\S*)/g, (_, first, rest) => first.toUpperCase() + rest)
+          : "";
+
+      function getTwelveMonthsAgoIsoDate() {
+        const d = new Date();
+        d.setFullYear(d.getFullYear() - 1);
+        return d.toISOString().slice(0, 10);
+      }
+
+      function buildUrl(path = "", params = {}) {
+        const url = new URL(`${API_BASE}${path}`);
+        Object.entries(params).forEach(([k, v]) => {
+          if (v !== undefined && v !== null && v !== "") {
+            url.searchParams.set(k, v);
+          }
+        });
+        return url.toString();
+      }
+
+      /* ============================================================================
+         1. OPENALEX GRAPH & METADATA QUERY FUNCTIONS
+         ============================================================================ */
+
+      async function querySeedWork(seedId) {
+        const res = await fetch(
+          buildUrl(`/${encodeURIComponent(seedId)}`, { select: SELECT_FIELDS })
+        );
+        if (!res.ok) throw new Error(`Seed request failed (${res.status})`);
+        return res.json();
+      }
+
+      async function queryRelatedWorks(seed) {
+        const ids = (seed.related_works || []).map(stripPrefix).slice(0, 10);
+        if (ids.length === 0) return [];
+        const res = await fetch(
+          buildUrl("", {
+            filter: `openalex:${ids.join("|")}`,
+            per_page: 10,
+            select: SELECT_FIELDS
+          })
+        );
+        if (!res.ok) return [];
+        const data = await res.json();
+        return data.results || [];
+      }
+
+      async function queryHighImpactRecentCitingWorks(seed, seedProfile) {
+        const seedShortId = stripPrefix(seed.id);
+        if (!seedShortId) return [];
+
+        const fromDate = getTwelveMonthsAgoIsoDate();
+        const filterClauses = [
+          `cites:${seedShortId}`,
+          `from_publication_date:${fromDate}`
+        ];
+
+        const topicIds = Array.from(seedProfile.topics.keys());
+        const keywordIds = Array.from(seedProfile.keywordIds);
+
+        // Apply OpenAlex filter when only one dimension exists; when both exist,
+        // fetch a broader candidate pool and enforce the OR condition (shared keyword OR shared topic) client-side.
+        if (topicIds.length > 0 && keywordIds.length === 0) {
+          filterClauses.push(`topics.id:${topicIds.join("|")}`);
+        } else if (keywordIds.length > 0 && topicIds.length === 0) {
+          filterClauses.push(`keywords.id:${keywordIds.join("|")}`);
+        }
+
+        const res = await fetch(
+          buildUrl("", {
+            filter: filterClauses.join(","),
+            sort: "cited_by_count:desc",
+            per_page: 50,
+            select: SELECT_FIELDS
+          })
+        );
+        if (!res.ok) return [];
+        const data = await res.json();
+        const candidates = data.results || [];
+
+        if (topicIds.length === 0 && keywordIds.length === 0) {
+          return candidates.slice(0, 10);
+        }
+
+        const filtered = candidates.filter((work) => {
+          const targetProfile = extractMetadataProfile(work);
+          const hasSharedTopic = intersectMaps(seedProfile.topics, targetProfile.topics).length > 0;
+          const hasSharedKeyword = intersectMaps(seedProfile.keywords, targetProfile.keywords).length > 0;
+          return hasSharedTopic || hasSharedKeyword;
+        });
+
+        return filtered.slice(0, 10);
+      }
+
+      /* ============================================================================
+         2. METADATA EXTRACTION & SHARED POINTS
+         ============================================================================ */
+
+      function reconstructTruncatedAbstract(invertedIndex, maxWords = 110) {
+        if (!invertedIndex) return "";
+        const words = [];
+        for (const [word, positions] of Object.entries(invertedIndex)) {
+          for (const pos of positions) {
+            words[pos] = word;
+          }
+        }
+        const cleanWords = words.filter(Boolean);
+        if (cleanWords.length === 0) return "";
+        return cleanWords.length > maxWords
+          ? cleanWords.slice(0, maxWords).join(" ") + "…"
+          : cleanWords.join(" ");
+      }
+
+      function extractMetadataProfile(work) {
+        const authors = new Map();
+        const institutions = new Map();
+        const countries = new Set();
+
+        (work.authorships || []).forEach((a) => {
+          if (a.author?.id && a.author?.display_name) {
+            authors.set(stripPrefix(a.author.id), a.author.display_name);
+          }
+          (a.institutions || []).forEach((inst) => {
+            if (inst.id && inst.display_name) {
+              institutions.set(stripPrefix(inst.id), inst.display_name);
+            }
+            if (inst.country_code) countries.add(inst.country_code);
+          });
+          (a.countries || []).forEach((c) => countries.add(c));
+        });
+
+        const topics = new Map();
+        (work.topics || []).forEach((t) => {
+          if (t.id && t.display_name) {
+            topics.set(stripPrefix(t.id), toTitleCase(t.display_name.trim()));
+          }
+        });
+
+        const keywords = new Map();
+        const keywordIds = new Set();
+        (work.keywords || []).forEach((k) => {
+          if (k.id) {
+            keywordIds.add(stripPrefix(k.id));
+          }
+          if (k.display_name) {
+            const clean = k.display_name.trim();
+            keywords.set(clean.toLowerCase(), toTitleCase(clean));
+          }
+        });
+
+        const refs = new Set((work.referenced_works || []).map(stripPrefix));
+
+        const funders = new Map();
+        (work.funders || []).forEach((f) => {
+          if (f.id && f.display_name) {
+            funders.set(stripPrefix(f.id), f.display_name);
+          }
+        });
+
+        return {
+          id: stripPrefix(work.id),
+          year: work.publication_year || null,
+          venue: work.primary_location?.source?.display_name || null,
+          venueId: stripPrefix(work.primary_location?.source?.id),
+          abstractInvertedIndex: work.abstract_inverted_index || null,
+          citedByCount: typeof work.cited_by_count === "number" ? work.cited_by_count : 0,
+          authors,
+          institutions,
+          countries,
+          topics,
+          keywords,
+          keywordIds,
+          refs,
+          funders
+        };
+      }
+
+      function intersectMaps(mapA, mapB) {
+        const shared = [];
+        mapA.forEach((val, key) => {
+          if (mapB.has(key)) shared.push(val);
+        });
+        return shared;
+      }
+
+      function intersectSets(setA, setB) {
+        const shared = [];
+        setA.forEach((val) => {
+          if (setB.has(val)) shared.push(val);
+        });
+        return shared;
+      }
+
+      function buildRelatedPoints(seedProfile, targetProfile, options = {}) {
+        const { includeCitesSeed = true } = options;
+        const points = [];
+
+        // 1. Shared Authors
+        const sharedAuthors = intersectMaps(seedProfile.authors, targetProfile.authors);
+        if (sharedAuthors.length > 0) {
+          points.push({
+            label: "Shared Authors",
+            text: sharedAuthors.slice(0, 4).join(", ")
+          });
+        }
+
+        // 2. Shared Institutions
+        const sharedInsts = intersectMaps(seedProfile.institutions, targetProfile.institutions);
+        if (sharedInsts.length > 0) {
+          points.push({
+            label: "Shared Institutions",
+            text: sharedInsts.slice(0, 3).join(", ")
+          });
+        }
+
+        // 3. Shared Countries
+        const sharedCountries = intersectSets(seedProfile.countries, targetProfile.countries);
+        if (sharedCountries.length > 0) {
+          points.push({
+            label: "Shared Countries",
+            text: sharedCountries.join(", ")
+          });
+        }
+
+        // 4. Shared Links & Shared Refs
+        const graphLinks = [];
+        if (includeCitesSeed && targetProfile.refs.has(seedProfile.id)) {
+          graphLinks.push("Cites seed");
+        }
+        if (seedProfile.refs.has(targetProfile.id)) {
+          graphLinks.push("Cited by seed");
+        }
+        const sharedRefs = intersectSets(seedProfile.refs, targetProfile.refs);
+        if (sharedRefs.length > 0) {
+          graphLinks.push(`${sharedRefs.length} shared ref${sharedRefs.length > 1 ? "s" : ""}`);
+        }
+        if (graphLinks.length > 0) {
+          points.push({
+            label: "Shared Links",
+            text: graphLinks.join(" · ")
+          });
+        }
+
+        // 5. Shared Topics & Keywords (Title Case)
+        const sharedTopics = intersectMaps(seedProfile.topics, targetProfile.topics);
+        if (sharedTopics.length > 0) {
+          points.push({
+            label: "Shared Topics",
+            text: sharedTopics.slice(0, 3).join(", ")
+          });
+        }
+
+        const sharedKeywords = intersectMaps(seedProfile.keywords, targetProfile.keywords);
+        if (sharedKeywords.length > 0) {
+          points.push({
+            label: "Shared Keywords",
+            text: sharedKeywords.slice(0, 4).join(", ")
+          });
+        }
+
+        // 6. Shared Venue or Publication Year
+        if (seedProfile.venueId && seedProfile.venueId === targetProfile.venueId && targetProfile.venue) {
+          points.push({
+            label: "Shared Venue",
+            text: targetProfile.venue
+          });
+        }
+
+        if (seedProfile.year && seedProfile.year === targetProfile.year) {
+          points.push({
+            label: "Shared Year",
+            text: String(targetProfile.year)
+          });
+        }
+
+        // 7. Shared Funders
+        const sharedFunders = intersectMaps(seedProfile.funders, targetProfile.funders);
+        if (sharedFunders.length > 0) {
+          points.push({
+            label: "Shared Funding",
+            text: sharedFunders.slice(0, 2).join(", ")
+          });
+        }
+
+        return points;
+      }
+
+      /* ============================================================================
+         3. RENDERING
+         ============================================================================ */
+
+      function formatTitleWithYear(work) {
+        const baseTitle = work.title || "Untitled Work";
+        return work.publication_year ? `${baseTitle} (${work.publication_year})` : baseTitle;
+      }
+
+      function getPrimaryUrl(work) {
+        return work.doi || work.open_access?.oa_url || work.id;
+      }
+
+      function createTitleAnchor(work) {
+        const link = document.createElement("a");
+        link.className = "title-link";
+        link.href = getPrimaryUrl(work);
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = formatTitleWithYear(work);
+        return link;
+      }
+
+      function createPointsList(points) {
+        const ul = document.createElement("ul");
+        ul.className = "related-points";
+
+        points.forEach((pt) => {
+          const li = document.createElement("li");
+
+          const labelSpan = document.createElement("span");
+          labelSpan.className = "pt-label";
+          labelSpan.textContent = `${pt.label}: `;
+
+          const textSpan = document.createElement("span");
+          textSpan.className = "pt-text";
+          textSpan.textContent = pt.text;
+
+          li.appendChild(labelSpan);
+          li.appendChild(textSpan);
+          ul.appendChild(li);
+        });
+
+        return ul;
+      }
+
+      function renderSeedDetailsSection(seedProfile) {
+        const section = document.createElement("section");
+
+        const authorsList = Array.from(seedProfile.authors.values());
+        const compactAuthors =
+          authorsList.length === 0
+            ? "Unknown authors"
+            : authorsList.length > 3
+              ? `${authorsList.slice(0, 3).join(", ")} et al.`
+              : authorsList.join(", ");
+
+        const impactParts = [];
+        if (seedProfile.citedByCount > 0) {
+          impactParts.push(`${seedProfile.citedByCount.toLocaleString("en-US")} citations`);
+        }
+
+        const metaParts = [compactAuthors, seedProfile.venue, ...impactParts].filter(Boolean);
+        const metaEl = document.createElement("div");
+        metaEl.className = "seed-compact-meta";
+        metaEl.textContent = metaParts.join(" · ");
+        section.appendChild(metaEl);
+
+        const summaryText = reconstructTruncatedAbstract(seedProfile.abstractInvertedIndex, 110);
+        if (summaryText) {
+          const summaryEl = document.createElement("p");
+          summaryEl.className = "seed-summary";
+          summaryEl.textContent = summaryText;
+          section.appendChild(summaryEl);
+        }
+
+        return section;
+      }
+
+      function renderWorksSection(title, works, seedProfile, emptyMessage, options = {}) {
+        const section = document.createElement("section");
+
+        const kicker = document.createElement("div");
+        kicker.className = "section-kicker";
+        kicker.textContent = title;
+        section.appendChild(kicker);
+
+        if (!works || works.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "status-text";
+          empty.textContent = emptyMessage;
+          section.appendChild(empty);
+          return section;
+        }
+
+        const list = document.createElement("div");
+        list.className = "paper-list";
+
+        works.forEach((work) => {
+          const article = document.createElement("article");
+
+          const h2 = document.createElement("h2");
+          h2.className = "paper-title";
+          h2.appendChild(createTitleAnchor(work));
+
+          const targetProfile = extractMetadataProfile(work);
+          const relatedPoints = buildRelatedPoints(seedProfile, targetProfile, options);
+
+          article.appendChild(h2);
+          if (relatedPoints.length > 0) {
+            article.appendChild(createPointsList(relatedPoints));
+          }
+          list.appendChild(article);
+        });
+
+        section.appendChild(list);
+        return section;
+      }
+
+      async function loadSeedWork(seedId) {
+        seedKicker.textContent = "Seed Work · OpenAlex";
+        seedTitle.textContent = "Loading seed paper…";
+        contentRoot.innerHTML = `<p class="status-text">Querying OpenAlex for shared connections…</p>`;
+
+        try {
+          const seed = await querySeedWork(seedId);
+          const canonicalId = stripPrefix(seed.id);
+          seedKicker.textContent = `Seed Work · ${canonicalId}`;
+          seedTitle.textContent = "";
+          seedTitle.appendChild(createTitleAnchor(seed));
+
+          const seedProfile = extractMetadataProfile(seed);
+
+          const [relatedWorks, highImpactRecentCiting] = await Promise.all([
+            queryRelatedWorks(seed),
+            queryHighImpactRecentCitingWorks(seed, seedProfile)
+          ]);
+
+          contentRoot.innerHTML = "";
+          contentRoot.appendChild(renderSeedDetailsSection(seedProfile));
+          contentRoot.appendChild(
+            renderWorksSection(
+              "Related Works",
+              relatedWorks,
+              seedProfile,
+              "No related works returned for this paper.",
+              { includeCitesSeed: true }
+            )
+          );
+          contentRoot.appendChild(
+            renderWorksSection(
+              "Top Citing Works · Shared Topic or Keyword · Last 12 Months",
+              highImpactRecentCiting,
+              seedProfile,
+              "No top citing works with shared topics or keywords in the last 12 months.",
+              { includeCitesSeed: false }
+            )
+          );
+        } catch (err) {
+          seedTitle.textContent = "Unable to load OpenAlex record";
+          contentRoot.innerHTML = `<p class="status-text">Could not reach api.openalex.org (${err.message}).</p>`;
+        }
+      }
+
+      loadSeedWork(DEFAULT_SEED_ID);
+    })();
+  </script>
+</body>
+</html>
