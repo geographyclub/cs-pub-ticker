@@ -545,10 +545,10 @@
       ];
 
       const OPENALEX_SORT_OPTIONS = [
-        { id: "most-cited", label: "Top", sort: "cited_by_count:desc" },
+        { id: "most-cited", label: "Most Cited", sort: "cited_by_count:desc" },
         { id: "newest", label: "Newest", sort: "publication_date:desc" },
         { id: "oldest", label: "Earliest", sort: "publication_date:asc" },
-        { id: "most-refs", label: "Reference-Heavy", sort: "referenced_works_count:desc" }
+        { id: "most-refs", label: "Most References", sort: "referenced_works_count:desc" }
       ];
 
       const FILTER_MAP = new Map(OPENALEX_ATOMIC_FILTERS.map((f) => [f.id, f]));
@@ -572,15 +572,13 @@
           }
         });
 
-        // Prepend sort prefix ("Top", "Newest", "Earliest", or "Reference-Heavy") to the first label
         const titleParts = [...labels];
-        if (titleParts.length > 0 && sortObj.label) {
-          titleParts[0] = `${sortObj.label} ${titleParts[0]}`;
+        if (sortObj.label) {
+          titleParts.push(`Sort by ${sortObj.label}`);
         }
 
         return {
           title: titleParts.join(" · ") || "Discovered Works",
-          includeCitesSeed: !filterIds.includes("cites-seed"),
           url: buildUrl("", {
             filter: clauses.join(","),
             sort: sortObj.sort,
@@ -746,8 +744,7 @@
         return shared;
       }
 
-      function buildRelatedPoints(seedProfile, targetProfile, options = {}) {
-        const { includeCitesSeed = true } = options;
+      function buildRelatedPoints(seedProfile, targetProfile) {
         const points = [];
 
         // 1. Shared Authors
@@ -779,7 +776,7 @@
 
         // 4. Shared Links & Shared Refs
         const graphLinks = [];
-        if (includeCitesSeed && targetProfile.refs.has(seedProfile.id)) {
+        if (targetProfile.refs.has(seedProfile.id)) {
           graphLinks.push("Cites seed");
         }
         if (seedProfile.refs.has(targetProfile.id)) {
@@ -919,7 +916,7 @@
         return section;
       }
 
-      function renderPaperList(works, seedProfile, options = {}) {
+      function renderPaperList(works, seedProfile) {
         if (!works || works.length === 0) {
           const empty = document.createElement("p");
           empty.className = "status-text";
@@ -938,7 +935,7 @@
           h2.appendChild(createTitleAnchor(work));
 
           const targetProfile = extractMetadataProfile(work);
-          const relatedPoints = buildRelatedPoints(seedProfile, targetProfile, options);
+          const relatedPoints = buildRelatedPoints(seedProfile, targetProfile);
 
           article.appendChild(h2);
           if (relatedPoints.length > 0) {
@@ -970,11 +967,7 @@
         section.appendChild(headerRow);
 
         const bodyContainer = document.createElement("div");
-        bodyContainer.appendChild(
-          renderPaperList(initialWorks, seedProfile, {
-            includeCitesSeed: initialSpec.includeCitesSeed
-          })
-        );
+        bodyContainer.appendChild(renderPaperList(initialWorks, seedProfile));
         section.appendChild(bodyContainer);
 
         shuffleBtn.addEventListener("click", async () => {
@@ -993,11 +986,7 @@
           }
 
           bodyContainer.innerHTML = "";
-          bodyContainer.appendChild(
-            renderPaperList(results, seedProfile, {
-              includeCitesSeed: activeSpec ? activeSpec.includeCitesSeed : true
-            })
-          );
+          bodyContainer.appendChild(renderPaperList(results, seedProfile));
           shuffleBtn.disabled = false;
         });
 
