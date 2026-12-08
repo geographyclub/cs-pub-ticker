@@ -312,18 +312,13 @@
       margin-top: 2px;
       word-break: break-word;
     }
-    .item-tags {
+    .item-tags, .item-funding {
       font-family: system-ui, -apple-system, sans-serif;
       font-size: 8.2px;
       line-height: 1.35;
       color: #94a3b8;
       margin-top: 2px;
       word-break: break-word;
-    }
-    .item-cites {
-      font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
-      font-weight: 600;
-      color: #38bdf8;
     }
 
     /* Transparent Liquid Glass Modal */
@@ -433,7 +428,7 @@
     .modal-body .item:hover {
       background: rgba(255, 255, 255, 0.05);
     }
-    .modal-body .item-tags {
+    .modal-body .item-tags, .modal-body .item-funding {
       color: #cbd5e1;
     }
     .modal-body .meta {
@@ -496,7 +491,7 @@
       .more-btn { font-size: 9px; padding: 1px 6px; }
       .pub-toggle { font-size: 9px; padding: 2px 7px; }
       .item-title { font-size: 11px; }
-      .item-tags { font-size: 10.5px; line-height: 1.4; }
+      .item-tags, .item-funding { font-size: 10.5px; line-height: 1.4; }
       .meta { font-size: 10px; }
 
       .modal-backdrop { padding: 24px; }
@@ -588,6 +583,7 @@
     // In-place drawer tracking
     let openId = null;
     let activeDrawerRow = null;
+    let activeParentRow = null;
     const rowElements = new Map();
 
     // Random ticker flash state
@@ -677,6 +673,18 @@
         </div>`;
     }
 
+    function formatStringOrList(val, key = "display_name") {
+      if (!val) return "";
+      if (typeof val === "string") return val.trim();
+      if (Array.isArray(val)) {
+        const items = val
+          .map(x => typeof x === "string" ? x.trim() : (x?.[key] || x?.name || "").trim())
+          .filter(Boolean);
+        return [...new Set(items)].join(", ");
+      }
+      return "";
+    }
+
     function renderPaperItem(p) {
       const href = p.doi || (p.id ? `https://openalex.org/${p.id}` : "");
       const titleHtml = href
@@ -688,15 +696,21 @@
       const venue = p.venue ? ` · ${p.venue}` : "";
       const fullDate = p.date || p.quarter || "";
       const dateTag = fullDate ? ` · ${fullDate}` : "";
-
       const cites = `${Number(p.citations || 0).toLocaleString()} cit`;
-      const kw = p.keywords ? titleWords(p.keywords) : "No Keywords Indexed.";
+
+      const kw = p.keywords ? titleWords(p.keywords) : "None";
+
+      const fundersStr = formatStringOrList(p.funders, "display_name");
+      const fundingLine = fundersStr
+        ? `<div class="item-funding">Funders: ${fundersStr}</div>`
+        : "";
 
       return `
         <div class="item">
           <div class="item-title">${titleHtml}</div>
-          <div class="meta">${authors} · ${inst}${venue}${dateTag}</div>
-          <div class="item-tags"><span class="item-cites">${cites}</span> · ${kw}</div>
+          <div class="meta">${authors} · ${inst}${venue}${dateTag} · ${cites}</div>
+          <div class="item-tags">Keywords: ${kw}</div>
+          ${fundingLine}
         </div>`;
     }
 
@@ -945,8 +959,6 @@
         symCell.textContent = `${isOpen ? "▾" : "▸"}${sym}`;
       }
     }
-
-    let activeParentRow = null;
 
     function toggleDrawerInPlace(tr, r, forceOpen = false) {
       const prevTop = tr.getBoundingClientRect().top;

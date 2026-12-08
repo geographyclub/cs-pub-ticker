@@ -91,6 +91,24 @@ def extract_venue(w: dict) -> str:
     return (src.get("display_name") or "").strip()
 
 
+def extract_funders(w: dict) -> list[str]:
+    funders = []
+    for f in w.get("funders") or []:
+        name = (f or {}).get("display_name", "").strip()
+        if name and name not in funders:
+            funders.append(name)
+    return funders
+
+
+def extract_awards(w: dict) -> list[str]:
+    awards = []
+    for a in w.get("awards") or []:
+        aid = ((a or {}).get("funder_award_id") or "").strip()
+        if aid and aid not in awards:
+            awards.append(aid)
+    return awards
+
+
 def process_openalex() -> None:
     os.makedirs(os.path.dirname(OPENALEX_OUTPUT_FILE), exist_ok=True)
     from_date, complete_quarters = five_full_quarters_start()
@@ -106,7 +124,7 @@ def process_openalex() -> None:
 
     url = "https://api.openalex.org/works"
     api_key = os.getenv("OPENALEX_API_KEY", "").strip()
-    headers = {"User-Agent": "CS-Pub-Ticker/0.8"}
+    headers = {"User-Agent": "CS-Pub-Ticker/0.9"}
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
 
@@ -126,7 +144,8 @@ def process_openalex() -> None:
             ),
             "select": (
                 "id,doi,title,publication_date,type,"
-                "authorships,topics,cited_by_count,keywords,primary_location"
+                "authorships,topics,cited_by_count,keywords,primary_location,"
+                "funders,awards"
             ),
             "sort": "publication_date:desc",
             "per_page": 100,
@@ -207,6 +226,8 @@ def process_openalex() -> None:
                     "authors": authors,
                     "topics": other_topics,
                     "keywords": extract_keywords(w),
+                    "funders": extract_funders(w),
+                    "awards": extract_awards(w),
                 })
 
             fetched_count += 1
