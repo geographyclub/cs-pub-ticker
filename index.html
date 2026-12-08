@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OPENALEX-CS // CA $CS-PUBS</title>
+  <title>CS-PUB-TICKER // CA $CS-PUBS</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -227,17 +227,31 @@
     .drawer-head {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       margin-bottom: 4px;
       border-bottom: 1px solid #162030;
-      padding-bottom: 3px;
-      gap: 4px;
-      flex-wrap: wrap;
+      padding-bottom: 4px;
+      gap: 6px;
     }
-    .drawer h4 {
+    .drawer-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+    .drawer-crumb {
       color: #38bdf8;
       font-size: 8.5px;
-      letter-spacing: 0.04em;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+    .drawer-sub {
+      color: #94a3b8;
+      font-size: 7.5px;
+      letter-spacing: 0.03em;
     }
     .more-btn {
       font-size: 7.5px;
@@ -249,20 +263,20 @@
     }
     .more-btn:hover { color: #38bdf8; border-color: #38bdf8; }
 
-    /* Pub Filter / Sort Toggle Bar */
+    /* Modal Sort Toggle Bar */
     .pub-toggle-bar {
       display: flex;
       align-items: center;
       gap: 3px;
-      margin-bottom: 5px;
+      margin-top: 3px;
       flex-wrap: wrap;
     }
     .pub-toggle {
       font-size: 7px;
       padding: 2px 5px;
-      background: #0b0f17;
-      border: 1px solid #162030;
-      color: #64748b;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #94a3b8;
       letter-spacing: 0.03em;
     }
     .pub-toggle:hover {
@@ -272,7 +286,7 @@
     .pub-toggle.is-active {
       color: #38bdf8;
       border-color: #38bdf8;
-      background: rgba(56, 189, 248, 0.1);
+      background: rgba(56, 189, 248, 0.16);
       font-weight: 700;
     }
 
@@ -292,15 +306,25 @@
       color: #38bdf8;
       text-decoration: underline;
     }
-    .item-desc {
+    .meta {
+      color: #64748b;
+      font-size: 8px;
+      margin-top: 2px;
+      word-break: break-word;
+    }
+    .item-tags {
       font-family: system-ui, -apple-system, sans-serif;
       font-size: 8.2px;
       line-height: 1.35;
       color: #94a3b8;
-      margin: 2px 0 3px;
+      margin-top: 2px;
       word-break: break-word;
     }
-    .meta { color: #64748b; font-size: 8px; word-break: break-word; }
+    .item-cites {
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+      font-weight: 600;
+      color: #38bdf8;
+    }
 
     /* Transparent Liquid Glass Modal */
     .modal-backdrop {
@@ -359,7 +383,7 @@
     .modal-title {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
       min-width: 0;
       flex: 1;
     }
@@ -367,31 +391,16 @@
       font-size: 9.5px;
       font-weight: 700;
       color: #38bdf8;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.03em;
       text-shadow: 0 1px 8px rgba(56, 189, 248, 0.25);
+      line-height: 1.25;
+      word-break: break-word;
     }
     .modal-title-sub {
-      font-family: system-ui, -apple-system, sans-serif;
-      font-size: 10px;
+      font-size: 8.5px;
       font-weight: 500;
-      color: #f1f5f9;
-      line-height: 1.25;
-      white-space: normal;
-      overflow-wrap: break-word;
-    }
-    .modal-head .pub-toggle-bar {
-      margin-bottom: 0;
-      margin-top: 2px;
-    }
-    .modal-head .pub-toggle {
-      background: rgba(255, 255, 255, 0.05);
-      border-color: rgba(255, 255, 255, 0.14);
-      color: #94a3b8;
-    }
-    .modal-head .pub-toggle.is-active {
-      color: #38bdf8;
-      border-color: #38bdf8;
-      background: rgba(56, 189, 248, 0.16);
+      color: #cbd5e1;
+      letter-spacing: 0.03em;
     }
     .modal-close {
       font-size: 10.5px;
@@ -424,7 +433,7 @@
     .modal-body .item:hover {
       background: rgba(255, 255, 255, 0.05);
     }
-    .modal-body .item-desc {
+    .modal-body .item-tags {
       color: #cbd5e1;
     }
     .modal-body .meta {
@@ -482,18 +491,19 @@
       .sub { font-size: 9.5px; }
 
       .drawer td { padding: 8px 10px; }
-      .drawer h4 { font-size: 10px; }
+      .drawer-crumb { font-size: 10px; }
+      .drawer-sub { font-size: 9px; }
       .more-btn { font-size: 9px; padding: 1px 6px; }
       .pub-toggle { font-size: 9px; padding: 2px 7px; }
       .item-title { font-size: 11px; }
-      .item-desc { font-size: 10.5px; line-height: 1.4; }
+      .item-tags { font-size: 10.5px; line-height: 1.4; }
       .meta { font-size: 10px; }
 
       .modal-backdrop { padding: 24px; }
       .modal-box { border-radius: 16px; }
       .modal-head { padding: 10px 14px; }
       .modal-title-top { font-size: 10.5px; }
-      .modal-title-sub { font-size: 12px; }
+      .modal-title-sub { font-size: 9.5px; }
       .modal-close { font-size: 11px; padding: 4px 8px; }
       .modal-body { padding: 8px 14px 14px; }
     }
@@ -506,7 +516,7 @@
   </div>
 
   <header>
-    <h1>OPENALEX-CS <span>// CA $CS-PUBS</span></h1>
+    <h1>CS-PUB-TICKER <span>// CA $CS-PUBS</span></h1>
     <div id="status">LOADING...</div>
   </header>
 
@@ -537,7 +547,7 @@
         <th class="num" data-k="pctChg" id="th-pctChg">
           <div class="th-stack">
             <span><span class="lbl-desk">QOQ %</span><span class="lbl-mob">QOQ</span></span>
-            <span class="th-sub"><span class="lbl-desk">SHARE Δ</span><span class="lbl-mob">BPS</span></span>
+            <span class="th-sub"><span class="lbl-desk">YOY %</span><span class="lbl-mob">YOY</span></span>
           </div>
         </th>
       </tr>
@@ -557,26 +567,27 @@
 
   <script>
     let rawTickers = [];
-    let quarters = [];
-    let selectedQuarter = "";   // latest complete quarter
+    let quarters = [];          // 5 full quarters (Q-4..MRQ) for QoQ + YoY
+    let ttmQuarters = [];       // 4 trailing full quarters (Q-3..MRQ) for TTM drawer/modal
+    let selectedQuarter = "";   // latest full quarter (MRQ)
     let sortKey = "count";
     let sortDir = -1;
 
-    // Pub toggle mode ("cited" | "latest" | "peer" | "preprint" | "collab")
-    let pubMode = "cited";
-    const PUB_MODES = [
-      { id: "cited",    label: "MOST CITED" },
-      { id: "latest",   label: "LATEST" },
-      { id: "peer",     label: "PEER-REVIEWED" },
-      { id: "preprint", label: "PREPRINTS" },
-      { id: "collab",   label: "MULTI-INST" }
+    // Sort order options inside Show All modal
+    let pubSort = "citations";
+    const PUB_SORTS = [
+      { id: "citations",   label: "CITATIONS" },
+      { id: "date",        label: "DATE" },
+      { id: "author",      label: "AUTHOR" },
+      { id: "school",      label: "SCHOOL" },
+      { id: "publication", label: "PUBLICATION" },
+      { id: "type",        label: "TYPE" },
+      { id: "title",       label: "TITLE" }
     ];
 
     // In-place drawer tracking
     let openId = null;
     let activeDrawerRow = null;
-    let activeParentRow = null;
-    let activeDrawerData = null;
     const rowElements = new Map();
 
     // Random ticker flash state
@@ -587,6 +598,7 @@
 
     // Chunked modal rendering state
     const MODAL_BATCH = 40;
+    const MAX_DISPLAY_PAPERS = 100;
     let modalState = null;
     let modalObserver = null;
 
@@ -595,49 +607,72 @@
     const titleWords = (str) => {
       if (!str) return "";
       return String(str)
-        .toLowerCase()
-        .replace(/(^|[\s,;/\-–—(\[])([a-zA-Z])/g, (_, sep, ch) => sep + ch.toUpperCase());
+        .replace(/(^|[\s,;/\-–—(\[])([a-z])/g, (_, sep, ch) => sep + ch.toUpperCase());
     };
 
-    const typeLabel = (t) => {
-      if (t === "conference-paper") return "Conf";
-      if (t === "article") return "Journal";
-      if (t === "preprint") return "Preprint";
-      return titleWords(t || "Paper");
-    };
-
-    function getLast12MonthsCutoff() {
-      const d = new Date();
-      d.setFullYear(d.getFullYear() - 1);
-      return d.toISOString().slice(0, 10);
+    function getTtmRangeLabel() {
+      if (!ttmQuarters.length) return selectedQuarter;
+      return ttmQuarters.length > 1
+        ? `${ttmQuarters[0]}..${ttmQuarters[ttmQuarters.length - 1]}`
+        : ttmQuarters[0];
     }
 
-    function filterAndSortPapers(papers, mode = pubMode) {
-      const cutoff = getLast12MonthsCutoff();
-      let list = (papers || []).filter(p => !p.date || p.date >= cutoff);
+    function getTtmSample(papers) {
+      const validTtm = new Set(ttmQuarters);
+      return (papers || [])
+        .filter(p => !validTtm.size || (p.quarter && validTtm.has(p.quarter)))
+        .slice(0, MAX_DISPLAY_PAPERS);
+    }
 
-      if (mode === "peer") {
-        list = list.filter(p => p.type === "article" || p.type === "conference-paper");
-      } else if (mode === "preprint") {
-        list = list.filter(p => p.type === "preprint");
-      } else if (mode === "collab") {
-        list = list.filter(p => (p.institutions || []).length > 1);
-      }
+    // Push empty/missing values to bottom when sorting A -> Z
+    function cmpStrAsc(a, b) {
+      const sa = (a || "").trim();
+      const sb = (b || "").trim();
+      if (!sa && !sb) return 0;
+      if (!sa) return 1;
+      if (!sb) return -1;
+      return sa.localeCompare(sb, undefined, { sensitivity: "base" });
+    }
 
-      const sorted = [...list];
-      if (mode === "latest") {
-        sorted.sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.citations - a.citations));
-      } else {
-        sorted.sort((a, b) => (b.citations - a.citations) || (b.date || "").localeCompare(a.date || ""));
-      }
+    function sortPapers(papers, mode = "citations") {
+      const sorted = [...getTtmSample(papers)];
+      const byCitesDesc = (a, b) => (b.citations - a.citations) || (b.date || "").localeCompare(a.date || "");
+
+      sorted.sort((a, b) => {
+        if (mode === "date") {
+          return (b.date || "").localeCompare(a.date || "") || byCitesDesc(a, b);
+        }
+        if (mode === "author") {
+          return cmpStrAsc(a.authors?.[0], b.authors?.[0]) || byCitesDesc(a, b);
+        }
+        if (mode === "school") {
+          return cmpStrAsc(a.institutions?.[0], b.institutions?.[0]) || byCitesDesc(a, b);
+        }
+        if (mode === "publication") {
+          return cmpStrAsc(a.venue, b.venue) || byCitesDesc(a, b);
+        }
+        if (mode === "type") {
+          return cmpStrAsc(a.type, b.type) || byCitesDesc(a, b);
+        }
+        if (mode === "title") {
+          return cmpStrAsc(a.title, b.title) || byCitesDesc(a, b);
+        }
+        return byCitesDesc(a, b);
+      });
+
       return sorted;
+    }
+
+    function formatSampleLabel(sampleTotal, ttmRange) {
+      const scope = sampleTotal >= MAX_DISPLAY_PAPERS ? `TOP ${MAX_DISPLAY_PAPERS}` : `TOP ${sampleTotal}`;
+      return `${scope} · TTM (${ttmRange})`;
     }
 
     function renderToggleBarHtml(activeMode) {
       return `
         <div class="pub-toggle-bar">
-          ${PUB_MODES.map(m =>
-            `<button type="button" class="pub-toggle${m.id === activeMode ? " is-active" : ""}" data-pub-mode="${m.id}">${m.label}</button>`
+          ${PUB_SORTS.map(m =>
+            `<button type="button" class="pub-toggle${m.id === activeMode ? " is-active" : ""}" data-pub-sort="${m.id}">${m.label}</button>`
           ).join("")}
         </div>`;
     }
@@ -648,18 +683,20 @@
         ? `<a href="${href}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${p.title || "Untitled Work"}</a>`
         : (p.title || "Untitled Work");
 
-      const kw = p.keywords ? titleWords(p.keywords) : "No Keywords Indexed.";
       const authors = (p.authors && p.authors.length) ? p.authors.join(", ") : "Unknown Authors";
       const inst = (p.institutions && p.institutions.length) ? p.institutions.join(" / ") : "CA";
       const venue = p.venue ? ` · ${p.venue}` : "";
-      const dateTag = p.date ? ` · ${p.date}` : (p.quarter ? ` · ${p.quarter}` : "");
+      const fullDate = p.date || p.quarter || "";
+      const dateTag = fullDate ? ` · ${fullDate}` : "";
+
       const cites = `${Number(p.citations || 0).toLocaleString()} cit`;
+      const kw = p.keywords ? titleWords(p.keywords) : "No Keywords Indexed.";
 
       return `
         <div class="item">
           <div class="item-title">${titleHtml}</div>
-          <div class="item-desc">${kw}</div>
-          <div class="meta">${authors} · ${inst}${venue} · ${typeLabel(p.type)} · ${cites}${dateTag}</div>
+          <div class="meta">${authors} · ${inst}${venue}${dateTag}</div>
+          <div class="item-tags"><span class="item-cites">${cites}</span> · ${kw}</div>
         </div>`;
     }
 
@@ -686,19 +723,21 @@
 
     function openModal(row) {
       modalObserver?.disconnect();
-      const items = filterAndSortPapers(row.papers, pubMode);
+      const items = sortPapers(row.papers, pubSort);
       modalState = { row, items, rendered: 0 };
 
+      const ttmRange = getTtmRangeLabel();
+      const subLabel = formatSampleLabel(items.length, ttmRange);
       const titleEl = document.getElementById("modal-title");
       titleEl.innerHTML = `
-        <div class="modal-title-top">${row.symbol} · 12M CS PUBS (${items.length})</div>
-        <div class="modal-title-sub">${row.name}</div>
-        ${renderToggleBarHtml(pubMode)}`;
+        <div class="modal-title-top">COMPUTER SCIENCE > ${row.subfield.toUpperCase()} > ${row.name.toUpperCase()} (${row.symbol})</div>
+        <div class="modal-title-sub">${subLabel}</div>
+        ${renderToggleBarHtml(pubSort)}`;
 
-      titleEl.querySelectorAll("[data-pub-mode]").forEach(btn => {
+      titleEl.querySelectorAll("[data-pub-sort]").forEach(btn => {
         btn.addEventListener("click", (e) => {
           e.stopPropagation();
-          setPubMode(btn.dataset.pubMode);
+          setPubSort(btn.dataset.pubSort);
         });
       });
 
@@ -707,7 +746,7 @@
       body.scrollTop = 0;
 
       if (!items.length) {
-        body.innerHTML = `<div class="meta" style="padding:8px 0;">NO MATCHING 12M PUBLICATIONS</div>`;
+        body.innerHTML = `<div class="meta" style="padding:8px 0;">NO PAPERS INDEXED (${ttmRange})</div>`;
       } else {
         const sentinel = document.createElement("div");
         sentinel.className = "modal-sentinel";
@@ -735,24 +774,25 @@
     function computeRows() {
       const qIdx = quarters.indexOf(selectedQuarter);
       const baseQ = qIdx > 0 ? quarters[qIdx - 1] : quarters[0];
+      const yoyQ = qIdx >= 4 ? quarters[qIdx - 4] : null;
 
       let totalCurrCount = 0;
-      let totalBaseCount = 0;
       let totalCurrCites = 0;
 
       for (const t of rawTickers) {
         totalCurrCount += Number(t.byQuarter?.[selectedQuarter]?.count) || 0;
-        totalBaseCount += Number(t.byQuarter?.[baseQ]?.count) || 0;
         totalCurrCites += Number(t.byQuarter?.[selectedQuarter]?.citations) || 0;
       }
 
       const computed = rawTickers.map(t => {
         const currObj = t.byQuarter?.[selectedQuarter] || { count: 0, citations: 0 };
         const baseObj = t.byQuarter?.[baseQ] || { count: 0, citations: 0 };
+        const yoyObj = yoyQ ? (t.byQuarter?.[yoyQ] || { count: 0, citations: 0 }) : null;
 
         const count = Number(currObj.count) || 0;
         const citations = Number(currObj.citations) || 0;
         const baseCount = Number(baseObj.count) || 0;
+        const yoyCount = yoyObj ? (Number(yoyObj.count) || 0) : null;
 
         const pubWeight = totalCurrCount > 0 ? (count / totalCurrCount) * 100 : 0;
         const avgCites = count > 0 ? citations / count : 0;
@@ -761,9 +801,9 @@
           ? ((count - baseCount) / baseCount) * 100
           : (count > 0 ? Infinity : 0);
 
-        const sCurr = totalCurrCount > 0 ? count / totalCurrCount : 0;
-        const sBase = totalBaseCount > 0 ? baseCount / totalBaseCount : 0;
-        const shareShift = Math.round((sCurr - sBase) * 10000);
+        const yoyChg = yoyCount === null
+          ? NaN
+          : (yoyCount > 0 ? ((count - yoyCount) / yoyCount) * 100 : (count > 0 ? Infinity : 0));
 
         return {
           id: t.id,
@@ -775,16 +815,18 @@
           count,
           citations,
           baseQ,
+          yoyQ,
           baseCount,
+          yoyCount,
           pubWeight,
           avgCites,
           pctChg,
-          shareShift,
+          yoyChg,
           totalCurrCites
         };
       });
 
-      return { rows: computed, totalCurrCount, totalCurrCites, baseQ };
+      return { rows: computed, totalCurrCount, totalCurrCites, baseQ, yoyQ };
     }
 
     function updateSortIndicators() {
@@ -807,6 +849,7 @@
     }
 
     function formatPct(pctChg) {
+      if (Number.isNaN(pctChg)) return "N/A";
       if (pctChg === Infinity) return "NEW";
       if (!Number.isFinite(pctChg) || pctChg === 0) return "0.0%";
       return `${pctChg > 0 ? "+" : ""}${pctChg.toFixed(1)}%`;
@@ -858,16 +901,22 @@
       renderTapeBatch(false);
     }
 
-    function populateDrawerContent(dr, r) {
-      const filtered = filterAndSortPapers(r.papers, pubMode);
+    function createDrawerRow(r) {
+      const dr = document.createElement("tr");
+      dr.className = "drawer";
+      const topCited = sortPapers(r.papers, "citations");
+      const ttmRange = getTtmRangeLabel();
+      const subLabel = formatSampleLabel(topCited.length, ttmRange);
       dr.innerHTML = `
         <td colspan="5">
           <div class="drawer-head">
-            <h4>${r.subfield.toUpperCase()} · TOP 12M CS PUBS (${filtered.length} MATCHED · ${selectedQuarter}: ${r.count} PUBS · ${r.pubWeight.toFixed(1)}%)</h4>
-            ${filtered.length > 8 ? `<button class="more-btn" data-more-p>SHOW ALL (${filtered.length})</button>` : ""}
+            <div class="drawer-title-wrap">
+              <div class="drawer-crumb">COMPUTER SCIENCE > ${r.subfield.toUpperCase()} > ${r.name.toUpperCase()}</div>
+              <div class="drawer-sub">${subLabel}</div>
+            </div>
+            ${topCited.length > 8 ? `<button class="more-btn" data-more-p>SHOW ALL (${topCited.length})</button>` : ""}
           </div>
-          ${renderToggleBarHtml(pubMode)}
-          ${filtered.slice(0, 8).map(renderPaperItem).join("") || "<div class='meta'>NO MATCHING 12M PUBLICATIONS</div>"}
+          ${topCited.slice(0, 8).map(renderPaperItem).join("") || `<div class="meta">NO PAPERS INDEXED (${ttmRange})</div>`}
         </td>
       `;
 
@@ -876,27 +925,12 @@
         openModal(r);
       });
 
-      dr.querySelectorAll("[data-pub-mode]").forEach(btn => {
-        btn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          setPubMode(btn.dataset.pubMode);
-        });
-      });
-    }
-
-    function createDrawerRow(r) {
-      const dr = document.createElement("tr");
-      dr.className = "drawer";
-      populateDrawerContent(dr, r);
       return dr;
     }
 
-    function setPubMode(newMode) {
-      if (!newMode || pubMode === newMode) return;
-      pubMode = newMode;
-      if (activeDrawerRow && activeDrawerData) {
-        populateDrawerContent(activeDrawerRow, activeDrawerData);
-      }
+    function setPubSort(newSort) {
+      if (!newSort || pubSort === newSort) return;
+      pubSort = newSort;
       if (modalState?.row) {
         openModal(modalState.row);
       }
@@ -912,6 +946,8 @@
       }
     }
 
+    let activeParentRow = null;
+
     function toggleDrawerInPlace(tr, r, forceOpen = false) {
       const prevTop = tr.getBoundingClientRect().top;
       const wasOpen = openId === r.id;
@@ -920,7 +956,6 @@
       if (activeDrawerRow) {
         activeDrawerRow.remove();
         activeDrawerRow = null;
-        activeDrawerData = null;
       }
       if (activeParentRow) {
         setRowCaret(activeParentRow, false);
@@ -932,7 +967,6 @@
       } else {
         openId = r.id;
         activeParentRow = tr;
-        activeDrawerData = r;
         setRowCaret(tr, true);
         activeDrawerRow = createDrawerRow(r);
         tr.parentNode.insertBefore(activeDrawerRow, tr.nextSibling);
@@ -947,7 +981,7 @@
     function render() {
       updateSortIndicators();
 
-      const { rows: allRows, totalCurrCount, totalCurrCites, baseQ } = computeRows();
+      const { rows: allRows, totalCurrCount, totalCurrCites } = computeRows();
       const rows = allRows
         .filter(r => r.count > 0)
         .sort((a, b) => {
@@ -963,13 +997,12 @@
       const maxCount = Math.max(...rows.map(r => r.count), 1);
       const maxCites = Math.max(...rows.map(r => r.citations), 1);
       document.getElementById("status").textContent =
-        `${rows.length} TKRS · ${totalCurrCount.toLocaleString()} PUBS · ${compactNum(totalCurrCites)} CITES · ${selectedQuarter} (VS ${baseQ})`;
+        `${rows.length} TKRS · ${totalCurrCount.toLocaleString()} PUBS · ${compactNum(totalCurrCites)} CITES · ${selectedQuarter}`;
 
       const tbody = document.getElementById("tbody");
       const frag = document.createDocumentFragment();
       activeDrawerRow = null;
       activeParentRow = null;
-      activeDrawerData = null;
       rowElements.clear();
 
       for (const r of rows) {
@@ -989,7 +1022,9 @@
         const chgCls = r.pctChg > 0 ? "pos" : r.pctChg < 0 ? "neg" : "flat";
         const arrow = r.pctChg > 0 ? "▲" : r.pctChg < 0 ? "▼" : "·";
         const chgPri = `${arrow}${formatPct(r.pctChg)}`;
-        const chgSub = `${r.shareShift > 0 ? "+" : ""}${r.shareShift}<span class="lbl-desk"> bps</span>`;
+
+        const yoyCls = r.yoyChg > 0 ? "pos" : r.yoyChg < 0 ? "neg" : "flat";
+        const yoySub = `<span class="${yoyCls}">${formatPct(r.yoyChg)}</span>`;
 
         tr.innerHTML = `
           <td class="sym" data-sym="${r.symbol}">${isOpen ? "▾" : "▸"}${r.symbol}</td>
@@ -1011,7 +1046,7 @@
           <td class="num">
             <div class="cell-stack">
               <span class="pri ${chgCls}">${chgPri}</span>
-              <span class="sub">${chgSub}</span>
+              <span class="sub">${yoySub}</span>
             </div>
           </td>
         `;
@@ -1021,7 +1056,6 @@
 
         if (isOpen) {
           activeParentRow = tr;
-          activeDrawerData = r;
           activeDrawerRow = createDrawerRow(r);
           frag.appendChild(activeDrawerRow);
         }
@@ -1063,14 +1097,15 @@
       };
     });
 
-    fetch("data/openalex.json")
+    fetch("data/openalex/openalex.json")
       .then(async (res) => {
-        if (!res.ok) throw new Error("MISSING DATA/OPENALEX.JSON");
+        if (!res.ok) throw new Error("MISSING DATA/OPENALEX/OPENALEX.JSON");
         const data = await res.json();
         rawTickers = Array.isArray(data) ? data : (data.tickers || []);
-        if (!rawTickers.length) throw new Error("EMPTY OPENALEX TICKER LIST");
+        if (!rawTickers.length) throw new Error("EMPTY TICKER LIST");
 
-        quarters = Object.keys(rawTickers[0].byQuarter || {}).sort();
+        quarters = Object.keys(rawTickers[0].byQuarter || {}).sort().slice(-5);
+        ttmQuarters = quarters.slice(-4);
         selectedQuarter = quarters[quarters.length - 1] || "";
 
         render();

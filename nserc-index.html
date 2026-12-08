@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OPENALEX-CS // CA $CS-PUBS</title>
+  <title>NSERC-INDEX // CA $NSERC</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -130,11 +130,11 @@
     th:hover { color: #cbd5e1; }
     th.num, td.num { text-align: right; }
 
-    /* Mobile column widths: 58 + auto + 54 + 52 + 52 = 340px */
-    col.c-sym  { width: 58px; }
+    /* Mobile column widths: 54 + auto + 56 + 52 + 52 = 340px */
+    col.c-sym  { width: 54px; }
     col.c-name { width: auto; }
-    col.c-pub  { width: 54px; }
-    col.c-cit  { width: 52px; }
+    col.c-cap  { width: 56px; }
+    col.c-vol  { width: 52px; }
     col.c-chg  { width: 52px; }
 
     .lbl-desk { display: none; }
@@ -228,11 +228,16 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
       border-bottom: 1px solid #162030;
-      padding-bottom: 3px;
+      padding-bottom: 2px;
       gap: 4px;
       flex-wrap: wrap;
+    }
+    .drawer-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
     .drawer h4 {
       color: #38bdf8;
@@ -245,36 +250,38 @@
       color: #94a3b8;
       border-color: #1e293b;
       background: #0b0f17;
-      flex-shrink: 0;
     }
     .more-btn:hover { color: #38bdf8; border-color: #38bdf8; }
 
-    /* Pub Filter / Sort Toggle Bar */
-    .pub-toggle-bar {
-      display: flex;
-      align-items: center;
+    .yr-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
       gap: 3px;
-      margin-bottom: 5px;
-      flex-wrap: wrap;
+      margin-bottom: 6px;
     }
-    .pub-toggle {
-      font-size: 7px;
-      padding: 2px 5px;
+    .yr-box {
       background: #0b0f17;
       border: 1px solid #162030;
-      color: #64748b;
-      letter-spacing: 0.03em;
+      padding: 3px 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.12s, background 0.12s;
     }
-    .pub-toggle:hover {
-      color: #cbd5e1;
+    .yr-box:hover {
       border-color: #334155;
+      background: #0f1622;
     }
-    .pub-toggle.is-active {
-      color: #38bdf8;
+    .yr-box.is-sel {
       border-color: #38bdf8;
       background: rgba(56, 189, 248, 0.1);
-      font-weight: 700;
     }
+    .yr-box.is-sel .yr-lbl { color: #38bdf8; font-weight: 700; }
+    .yr-lbl { font-size: 7px; color: #64748b; }
+    .yr-val { font-size: 8.5px; font-weight: 700; color: #e2e8f0; }
+    .yr-cnt { font-size: 7px; color: #73849e; }
 
     .item { padding: 4px 0; border-bottom: 1px solid #101722; }
     .item-title {
@@ -283,14 +290,6 @@
       font-weight: 600;
       color: #e2e8f0;
       word-break: break-word;
-    }
-    .item-title a {
-      color: inherit;
-      text-decoration: none;
-    }
-    .item-title a:hover {
-      color: #38bdf8;
-      text-decoration: underline;
     }
     .item-desc {
       font-family: system-ui, -apple-system, sans-serif;
@@ -359,9 +358,8 @@
     .modal-title {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 2px;
       min-width: 0;
-      flex: 1;
     }
     .modal-title-top {
       font-size: 9.5px;
@@ -378,20 +376,6 @@
       line-height: 1.25;
       white-space: normal;
       overflow-wrap: break-word;
-    }
-    .modal-head .pub-toggle-bar {
-      margin-bottom: 0;
-      margin-top: 2px;
-    }
-    .modal-head .pub-toggle {
-      background: rgba(255, 255, 255, 0.05);
-      border-color: rgba(255, 255, 255, 0.14);
-      color: #94a3b8;
-    }
-    .modal-head .pub-toggle.is-active {
-      color: #38bdf8;
-      border-color: #38bdf8;
-      background: rgba(56, 189, 248, 0.16);
     }
     .modal-close {
       font-size: 10.5px;
@@ -463,10 +447,10 @@
       button { font-size: 10px; padding: 4px 8px; letter-spacing: 0.04em; }
 
       table { table-layout: fixed; }
-      col.c-sym  { width: 92px; }
+      col.c-sym  { width: 84px; }
       col.c-name { width: auto; }
-      col.c-pub  { width: 135px; }
-      col.c-cit  { width: 125px; }
+      col.c-cap  { width: 135px; }
+      col.c-vol  { width: 125px; }
       col.c-chg  { width: 125px; }
 
       th, td { padding: 5px 10px; }
@@ -484,7 +468,9 @@
       .drawer td { padding: 8px 10px; }
       .drawer h4 { font-size: 10px; }
       .more-btn { font-size: 9px; padding: 1px 6px; }
-      .pub-toggle { font-size: 9px; padding: 2px 7px; }
+      .yr-lbl { font-size: 9px; }
+      .yr-val { font-size: 11px; }
+      .yr-cnt { font-size: 9px; }
       .item-title { font-size: 11px; }
       .item-desc { font-size: 10.5px; line-height: 1.4; }
       .meta { font-size: 10px; }
@@ -506,7 +492,7 @@
   </div>
 
   <header>
-    <h1>OPENALEX-CS <span>// CA $CS-PUBS</span></h1>
+    <h1>NSERC-INDEX <span>// CA $NSERC</span></h1>
     <div id="status">LOADING...</div>
   </header>
 
@@ -514,29 +500,29 @@
     <colgroup>
       <col class="c-sym" />
       <col class="c-name" />
-      <col class="c-pub" />
-      <col class="c-cit" />
+      <col class="c-cap" />
+      <col class="c-vol" />
       <col class="c-chg" />
     </colgroup>
     <thead>
       <tr>
         <th data-k="symbol" id="th-symbol">SYM</th>
-        <th data-k="name" id="th-name"><span class="lbl-desk">CS RESEARCH TOPIC</span><span class="lbl-mob">TOPIC</span></th>
-        <th class="num" data-k="count" id="th-count">
+        <th data-k="name" id="th-name"><span class="lbl-desk">RESEARCH SECTOR</span><span class="lbl-mob">SECTOR</span></th>
+        <th class="num" data-k="cap" id="th-cap">
           <div class="th-stack">
-            <span><span class="lbl-desk">PUB VOLUME</span><span class="lbl-mob">PUBS</span></span>
+            <span>CAP</span>
             <span class="th-sub">% WEIGHT</span>
           </div>
         </th>
-        <th class="num" data-k="citations" id="th-citations">
+        <th class="num" data-k="count" id="th-count">
           <div class="th-stack">
-            <span><span class="lbl-desk">CITATIONS</span><span class="lbl-mob">CITES</span></span>
-            <span class="th-sub"><span class="lbl-desk">AVG / PUB</span><span class="lbl-mob">AVG</span></span>
+            <span><span class="lbl-desk">GRANTS</span><span class="lbl-mob">GRT</span></span>
+            <span class="th-sub"><span class="lbl-desk">AVG AWARD</span><span class="lbl-mob">AVG</span></span>
           </div>
         </th>
         <th class="num" data-k="pctChg" id="th-pctChg">
           <div class="th-stack">
-            <span><span class="lbl-desk">QOQ %</span><span class="lbl-mob">QOQ</span></span>
+            <span><span class="lbl-desk">YOY %</span><span class="lbl-mob">YOY</span></span>
             <span class="th-sub"><span class="lbl-desk">SHARE Δ</span><span class="lbl-mob">BPS</span></span>
           </div>
         </th>
@@ -557,26 +543,16 @@
 
   <script>
     let rawTickers = [];
-    let quarters = [];
-    let selectedQuarter = "";   // latest complete quarter
-    let sortKey = "count";
+    let years = [];
+    let selectedYear = "";      // latest fiscal year
+    let sortKey = "cap";
     let sortDir = -1;
-
-    // Pub toggle mode ("cited" | "latest" | "peer" | "preprint" | "collab")
-    let pubMode = "cited";
-    const PUB_MODES = [
-      { id: "cited",    label: "MOST CITED" },
-      { id: "latest",   label: "LATEST" },
-      { id: "peer",     label: "PEER-REVIEWED" },
-      { id: "preprint", label: "PREPRINTS" },
-      { id: "collab",   label: "MULTI-INST" }
-    ];
 
     // In-place drawer tracking
     let openId = null;
+    let drawerYear = null;      // null = all stored years; or e.g. "2023"
     let activeDrawerRow = null;
     let activeParentRow = null;
-    let activeDrawerData = null;
     const rowElements = new Map();
 
     // Random ticker flash state
@@ -590,7 +566,7 @@
     let modalState = null;
     let modalObserver = null;
 
-    const compactNum = n => n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}K` : `${Math.round(n)}`;
+    const cad = n => n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `$${Math.round(n / 1e3)}K` : `$${Math.round(n)}`;
 
     const titleWords = (str) => {
       if (!str) return "";
@@ -599,67 +575,15 @@
         .replace(/(^|[\s,;/\-–—(\[])([a-zA-Z])/g, (_, sep, ch) => sep + ch.toUpperCase());
     };
 
-    const typeLabel = (t) => {
-      if (t === "conference-paper") return "Conf";
-      if (t === "article") return "Journal";
-      if (t === "preprint") return "Preprint";
-      return titleWords(t || "Paper");
-    };
-
-    function getLast12MonthsCutoff() {
-      const d = new Date();
-      d.setFullYear(d.getFullYear() - 1);
-      return d.toISOString().slice(0, 10);
-    }
-
-    function filterAndSortPapers(papers, mode = pubMode) {
-      const cutoff = getLast12MonthsCutoff();
-      let list = (papers || []).filter(p => !p.date || p.date >= cutoff);
-
-      if (mode === "peer") {
-        list = list.filter(p => p.type === "article" || p.type === "conference-paper");
-      } else if (mode === "preprint") {
-        list = list.filter(p => p.type === "preprint");
-      } else if (mode === "collab") {
-        list = list.filter(p => (p.institutions || []).length > 1);
-      }
-
-      const sorted = [...list];
-      if (mode === "latest") {
-        sorted.sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.citations - a.citations));
-      } else {
-        sorted.sort((a, b) => (b.citations - a.citations) || (b.date || "").localeCompare(a.date || ""));
-      }
-      return sorted;
-    }
-
-    function renderToggleBarHtml(activeMode) {
-      return `
-        <div class="pub-toggle-bar">
-          ${PUB_MODES.map(m =>
-            `<button type="button" class="pub-toggle${m.id === activeMode ? " is-active" : ""}" data-pub-mode="${m.id}">${m.label}</button>`
-          ).join("")}
-        </div>`;
-    }
-
-    function renderPaperItem(p) {
-      const href = p.doi || (p.id ? `https://openalex.org/${p.id}` : "");
-      const titleHtml = href
-        ? `<a href="${href}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${p.title || "Untitled Work"}</a>`
-        : (p.title || "Untitled Work");
-
-      const kw = p.keywords ? titleWords(p.keywords) : "No Keywords Indexed.";
-      const authors = (p.authors && p.authors.length) ? p.authors.join(", ") : "Unknown Authors";
-      const inst = (p.institutions && p.institutions.length) ? p.institutions.join(" / ") : "CA";
-      const venue = p.venue ? ` · ${p.venue}` : "";
-      const dateTag = p.date ? ` · ${p.date}` : (p.quarter ? ` · ${p.quarter}` : "");
-      const cites = `${Number(p.citations || 0).toLocaleString()} cit`;
-
+    function renderGrantItem(g) {
+      const fyTag = g.fy ? `FY${g.fy}` : "";
+      const prog = g.program ? ` · ${g.program}` : "";
+      const kw = g.keywords ? titleWords(g.keywords) : "No Keywords Available.";
       return `
         <div class="item">
-          <div class="item-title">${titleHtml}</div>
+          <div class="item-title">${g.title || "Untitled Award"}</div>
           <div class="item-desc">${kw}</div>
-          <div class="meta">${authors} · ${inst}${venue} · ${typeLabel(p.type)} · ${cites}${dateTag}</div>
+          <div class="meta">${g.pi} · ${g.institution || "CA"} · ${cad(g.amount)}${fyTag ? ` · ${fyTag}` : ""}${prog}</div>
         </div>`;
     }
 
@@ -670,7 +594,7 @@
       const nextSlice = modalState.items.slice(modalState.rendered, modalState.rendered + MODAL_BATCH);
 
       const tpl = document.createElement("template");
-      tpl.innerHTML = nextSlice.map(renderPaperItem).join("");
+      tpl.innerHTML = nextSlice.map(renderGrantItem).join("");
       if (sentinel) {
         body.insertBefore(tpl.content, sentinel);
       } else {
@@ -684,30 +608,21 @@
       }
     }
 
-    function openModal(row) {
+    function openModal(row, items, fyFilter = null) {
       modalObserver?.disconnect();
-      const items = filterAndSortPapers(row.papers, pubMode);
-      modalState = { row, items, rendered: 0 };
+      modalState = { items, rendered: 0 };
 
-      const titleEl = document.getElementById("modal-title");
-      titleEl.innerHTML = `
-        <div class="modal-title-top">${row.symbol} · 12M CS PUBS (${items.length})</div>
-        <div class="modal-title-sub">${row.name}</div>
-        ${renderToggleBarHtml(pubMode)}`;
-
-      titleEl.querySelectorAll("[data-pub-mode]").forEach(btn => {
-        btn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          setPubMode(btn.dataset.pubMode);
-        });
-      });
+      const yrBadge = fyFilter ? `FY${fyFilter}` : "ALL YEARS";
+      document.getElementById("modal-title").innerHTML = `
+        <div class="modal-title-top">${row.symbol} · ${yrBadge} NSERC AWARDS (${items.length})</div>
+        <div class="modal-title-sub">${row.name}</div>`;
 
       const body = document.getElementById("modal-body");
       body.innerHTML = "";
       body.scrollTop = 0;
 
       if (!items.length) {
-        body.innerHTML = `<div class="meta" style="padding:8px 0;">NO MATCHING 12M PUBLICATIONS</div>`;
+        body.innerHTML = `<div class="meta" style="padding:8px 0;">NO GRANTS RECORDED${fyFilter ? ` FOR FY${fyFilter}` : ""}</div>`;
       } else {
         const sentinel = document.createElement("div");
         sentinel.className = "modal-sentinel";
@@ -733,58 +648,57 @@
     }
 
     function computeRows() {
-      const qIdx = quarters.indexOf(selectedQuarter);
-      const baseQ = qIdx > 0 ? quarters[qIdx - 1] : quarters[0];
+      const yrIdx = years.indexOf(selectedYear);
+      const baseYr = yrIdx > 0 ? years[yrIdx - 1] : years[0];
 
+      let totalCurrCap = 0;
+      let totalBaseCap = 0;
       let totalCurrCount = 0;
-      let totalBaseCount = 0;
-      let totalCurrCites = 0;
 
       for (const t of rawTickers) {
-        totalCurrCount += Number(t.byQuarter?.[selectedQuarter]?.count) || 0;
-        totalBaseCount += Number(t.byQuarter?.[baseQ]?.count) || 0;
-        totalCurrCites += Number(t.byQuarter?.[selectedQuarter]?.citations) || 0;
+        totalCurrCap += Number(t.byYear?.[selectedYear]?.cap) || 0;
+        totalBaseCap += Number(t.byYear?.[baseYr]?.cap) || 0;
+        totalCurrCount += Number(t.byYear?.[selectedYear]?.count) || 0;
       }
 
       const computed = rawTickers.map(t => {
-        const currObj = t.byQuarter?.[selectedQuarter] || { count: 0, citations: 0 };
-        const baseObj = t.byQuarter?.[baseQ] || { count: 0, citations: 0 };
+        const currObj = t.byYear?.[selectedYear] || { cap: 0, count: 0 };
+        const baseObj = t.byYear?.[baseYr] || { cap: 0, count: 0 };
 
+        const cap = Number(currObj.cap) || 0;
         const count = Number(currObj.count) || 0;
-        const citations = Number(currObj.citations) || 0;
-        const baseCount = Number(baseObj.count) || 0;
+        const baseCap = Number(baseObj.cap) || 0;
 
-        const pubWeight = totalCurrCount > 0 ? (count / totalCurrCount) * 100 : 0;
-        const avgCites = count > 0 ? citations / count : 0;
+        const mcapWeight = totalCurrCap > 0 ? (cap / totalCurrCap) * 100 : 0;
+        const avgAward = count > 0 ? cap / count : 0;
 
-        const pctChg = baseCount > 0
-          ? ((count - baseCount) / baseCount) * 100
-          : (count > 0 ? Infinity : 0);
+        const pctChg = baseCap > 0
+          ? ((cap - baseCap) / baseCap) * 100
+          : (cap > 0 ? Infinity : 0);
 
-        const sCurr = totalCurrCount > 0 ? count / totalCurrCount : 0;
-        const sBase = totalBaseCount > 0 ? baseCount / totalBaseCount : 0;
+        const sCurr = totalCurrCap > 0 ? cap / totalCurrCap : 0;
+        const sBase = totalBaseCap > 0 ? baseCap / totalBaseCap : 0;
         const shareShift = Math.round((sCurr - sBase) * 10000);
 
         return {
           id: t.id,
           symbol: `$${t.id}`,
           name: titleWords(t.sector),
-          subfield: t.subfield || "Computer Science",
-          byQuarter: t.byQuarter,
-          papers: t.papers || [],
+          byYear: t.byYear,
+          grants: t.grants || [],
+          cap,
           count,
-          citations,
-          baseQ,
-          baseCount,
-          pubWeight,
-          avgCites,
+          baseYr,
+          baseCap,
+          mcapWeight,
+          avgAward,
           pctChg,
           shareShift,
-          totalCurrCites
+          totalCurrCount
         };
       });
 
-      return { rows: computed, totalCurrCount, totalCurrCites, baseQ };
+      return { rows: computed, totalCurrCap, totalCurrCount, baseYr };
     }
 
     function updateSortIndicators() {
@@ -825,8 +739,8 @@
         const cls = r.pctChg > 0 ? "pos" : r.pctChg < 0 ? "neg" : "flat";
         const arrow = r.pctChg > 0 ? "▲" : r.pctChg < 0 ? "▼" : "•";
         const pctTxt = formatPct(r.pctChg);
-        const pubTxt = `${r.count}p`;
-        return `<span class="tape-item" data-jump="${r.id}"><b>${r.symbol}</b> <span class="tape-name">${r.name}</span> <span class="${cls}">${arrow}${pctTxt}</span> <span class="flat">${pubTxt}</span></span>`;
+        const capTxt = r.cap > 0 ? cad(r.cap) : "$0";
+        return `<span class="tape-item" data-jump="${r.id}"><b>${r.symbol}</b> <span class="tape-name">${r.name}</span> <span class="${cls}">${arrow}${pctTxt}</span> <span class="flat">${capTxt}</span></span>`;
       }).join("");
 
       clearTimeout(tapeSwapTimeout);
@@ -853,53 +767,80 @@
     }
 
     function updateTapePool(visibleRows) {
-      const active = visibleRows.filter(r => r.count > 0);
+      const active = visibleRows.filter(r => r.cap > 0);
       tapePool = active.length ? active : visibleRows;
       renderTapeBatch(false);
     }
 
-    function populateDrawerContent(dr, r) {
-      const filtered = filterAndSortPapers(r.papers, pubMode);
-      dr.innerHTML = `
-        <td colspan="5">
-          <div class="drawer-head">
-            <h4>${r.subfield.toUpperCase()} · TOP 12M CS PUBS (${filtered.length} MATCHED · ${selectedQuarter}: ${r.count} PUBS · ${r.pubWeight.toFixed(1)}%)</h4>
-            ${filtered.length > 8 ? `<button class="more-btn" data-more-p>SHOW ALL (${filtered.length})</button>` : ""}
+    function renderDrawerContent(td, r) {
+      const yrBoxes = years.map(y => {
+        const item = r.byYear?.[y] || { cap: 0, count: 0 };
+        const isSel = drawerYear === y ? " is-sel" : "";
+        return `
+          <div class="yr-box${isSel}" data-fy-box="${y}" role="button" tabindex="0" aria-pressed="${drawerYear === y}">
+            <span class="yr-lbl">FY${y}</span>
+            <span class="yr-val">${item.cap > 0 ? cad(item.cap) : "$0"}</span>
+            <span class="yr-cnt">${item.count} grt</span>
+          </div>`;
+      }).join("");
+
+      const filteredGrants = drawerYear
+        ? r.grants.filter(g => String(g.fy) === String(drawerYear))
+        : r.grants;
+
+      const yrStats = drawerYear ? (r.byYear?.[drawerYear] || { cap: 0, count: 0 }) : null;
+      const heading = drawerYear
+        ? `FY${drawerYear} NSERC AWARDS (${filteredGrants.length} STORED · ${cad(yrStats.cap)} · ${yrStats.count} GRT)`
+        : `TOP NSERC AWARDS (${r.grants.length} STORED · FY${selectedYear}: ${cad(r.cap)} · ${r.mcapWeight.toFixed(1)}%)`;
+
+      td.innerHTML = `
+        <div class="yr-strip">${yrBoxes}</div>
+        <div class="drawer-head">
+          <h4>${heading}</h4>
+          <div class="drawer-actions">
+            ${drawerYear ? `<button class="more-btn" data-clear-fy>ALL YRS</button>` : ""}
+            ${filteredGrants.length > 8 ? `<button class="more-btn" data-more-g>SHOW ALL (${filteredGrants.length})</button>` : ""}
           </div>
-          ${renderToggleBarHtml(pubMode)}
-          ${filtered.slice(0, 8).map(renderPaperItem).join("") || "<div class='meta'>NO MATCHING 12M PUBLICATIONS</div>"}
-        </td>
+        </div>
+        ${filteredGrants.slice(0, 8).map(renderGrantItem).join("") || `<div class='meta'>NO AWARDS RECORDED${drawerYear ? ` FOR FY${drawerYear}` : ""}</div>`}
       `;
 
-      dr.querySelector("[data-more-p]")?.addEventListener("click", (e) => {
-        e.stopPropagation();
-        openModal(r);
+      td.querySelectorAll("[data-fy-box]").forEach(box => {
+        const selectFy = (e) => {
+          e.stopPropagation();
+          const fy = box.dataset.fyBox;
+          drawerYear = drawerYear === fy ? null : fy;
+          renderDrawerContent(td, r);
+        };
+        box.addEventListener("click", selectFy);
+        box.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            selectFy(e);
+          }
+        });
       });
 
-      dr.querySelectorAll("[data-pub-mode]").forEach(btn => {
-        btn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          setPubMode(btn.dataset.pubMode);
-        });
+      td.querySelector("[data-clear-fy]")?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        drawerYear = null;
+        renderDrawerContent(td, r);
+      });
+
+      td.querySelector("[data-more-g]")?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openModal(r, filteredGrants, drawerYear);
       });
     }
 
     function createDrawerRow(r) {
       const dr = document.createElement("tr");
       dr.className = "drawer";
-      populateDrawerContent(dr, r);
+      const td = document.createElement("td");
+      td.colSpan = 5;
+      dr.appendChild(td);
+      renderDrawerContent(td, r);
       return dr;
-    }
-
-    function setPubMode(newMode) {
-      if (!newMode || pubMode === newMode) return;
-      pubMode = newMode;
-      if (activeDrawerRow && activeDrawerData) {
-        populateDrawerContent(activeDrawerRow, activeDrawerData);
-      }
-      if (modalState?.row) {
-        openModal(modalState.row);
-      }
     }
 
     function setRowCaret(tr, isOpen) {
@@ -920,7 +861,6 @@
       if (activeDrawerRow) {
         activeDrawerRow.remove();
         activeDrawerRow = null;
-        activeDrawerData = null;
       }
       if (activeParentRow) {
         setRowCaret(activeParentRow, false);
@@ -929,10 +869,11 @@
 
       if (wasOpen && !forceOpen) {
         openId = null;
+        drawerYear = null;
       } else {
         openId = r.id;
+        drawerYear = null;
         activeParentRow = tr;
-        activeDrawerData = r;
         setRowCaret(tr, true);
         activeDrawerRow = createDrawerRow(r);
         tr.parentNode.insertBefore(activeDrawerRow, tr.nextSibling);
@@ -947,29 +888,28 @@
     function render() {
       updateSortIndicators();
 
-      const { rows: allRows, totalCurrCount, totalCurrCites, baseQ } = computeRows();
+      const { rows: allRows, totalCurrCap, totalCurrCount, baseYr } = computeRows();
       const rows = allRows
-        .filter(r => r.count > 0)
+        .filter(r => r.cap > 0)
         .sort((a, b) => {
           const va = a[sortKey];
           const vb = b[sortKey];
           if (typeof va === "string") return va.localeCompare(vb) * sortDir;
-          if (va === vb) return (b.count - a.count) || (b.citations - a.citations);
+          if (va === vb) return (b.cap - a.cap) || (b.count - a.count);
           return (va - vb) * sortDir;
         });
 
       updateTapePool(rows);
 
+      const maxCap = Math.max(...rows.map(r => r.cap), 1);
       const maxCount = Math.max(...rows.map(r => r.count), 1);
-      const maxCites = Math.max(...rows.map(r => r.citations), 1);
       document.getElementById("status").textContent =
-        `${rows.length} TKRS · ${totalCurrCount.toLocaleString()} PUBS · ${compactNum(totalCurrCites)} CITES · ${selectedQuarter} (VS ${baseQ})`;
+        `${rows.length} TKRS · ${cad(totalCurrCap)} · ${totalCurrCount.toLocaleString()} GRT · FY${selectedYear} (VS FY${baseYr})`;
 
       const tbody = document.getElementById("tbody");
       const frag = document.createDocumentFragment();
       activeDrawerRow = null;
       activeParentRow = null;
-      activeDrawerData = null;
       rowElements.clear();
 
       for (const r of rows) {
@@ -978,13 +918,13 @@
         tr.className = `row${isOpen ? " is-open" : ""}`;
         rowElements.set(String(r.id), { tr, r });
 
-        const pubPri = r.count > 0 ? r.count.toLocaleString() : `<span class="flat">0</span>`;
-        const pubSub = r.count > 0 ? `${r.pubWeight.toFixed(1)}%` : `<span class="flat">0.0%</span>`;
-        const pubBarPct = Math.round((r.count / maxCount) * 100);
+        const capPri = r.cap > 0 ? cad(r.cap) : `<span class="flat">$0</span>`;
+        const capSub = r.cap > 0 ? `${r.mcapWeight.toFixed(1)}%` : `<span class="flat">0.0%</span>`;
+        const capBarPct = Math.round((r.cap / maxCap) * 100);
 
-        const citPri = r.citations > 0 ? compactNum(r.citations) : `<span class="flat">0</span>`;
-        const citSub = r.avgCites > 0 ? `${r.avgCites.toFixed(1)}/p` : `<span class="flat">0.0/p</span>`;
-        const citBarPct = Math.round((r.citations / maxCites) * 100);
+        const volPri = r.count > 0 ? r.count.toLocaleString() : `<span class="flat">0</span>`;
+        const volSub = r.avgAward > 0 ? cad(r.avgAward) : `<span class="flat">$0</span>`;
+        const volBarPct = Math.round((r.count / maxCount) * 100);
 
         const chgCls = r.pctChg > 0 ? "pos" : r.pctChg < 0 ? "neg" : "flat";
         const arrow = r.pctChg > 0 ? "▲" : r.pctChg < 0 ? "▼" : "·";
@@ -995,17 +935,17 @@
           <td class="sym" data-sym="${r.symbol}">${isOpen ? "▾" : "▸"}${r.symbol}</td>
           <td class="name-cell">${r.name}</td>
           <td class="num depth-cell">
-            <div class="depth-bar depth-bar-amber" style="width:${pubBarPct}%"></div>
+            <div class="depth-bar depth-bar-amber" style="width:${capBarPct}%"></div>
             <div class="cell-stack">
-              <span class="pri">${pubPri}</span>
-              <span class="sub">${pubSub}</span>
+              <span class="pri">${capPri}</span>
+              <span class="sub">${capSub}</span>
             </div>
           </td>
           <td class="num depth-cell">
-            <div class="depth-bar" style="width:${citBarPct}%"></div>
+            <div class="depth-bar" style="width:${volBarPct}%"></div>
             <div class="cell-stack">
-              <span class="pri">${citPri}</span>
-              <span class="sub">${citSub}</span>
+              <span class="pri">${volPri}</span>
+              <span class="sub">${volSub}</span>
             </div>
           </td>
           <td class="num">
@@ -1021,7 +961,6 @@
 
         if (isOpen) {
           activeParentRow = tr;
-          activeDrawerData = r;
           activeDrawerRow = createDrawerRow(r);
           frag.appendChild(activeDrawerRow);
         }
@@ -1063,15 +1002,15 @@
       };
     });
 
-    fetch("openalex.json")
+    fetch("data/nserc/nserc.json")
       .then(async (res) => {
-        if (!res.ok) throw new Error("MISSING OPENALEX.JSON");
+        if (!res.ok) throw new Error("MISSING NSERC.JSON");
         const data = await res.json();
         rawTickers = Array.isArray(data) ? data : (data.tickers || []);
-        if (!rawTickers.length) throw new Error("EMPTY OPENALEX TICKER LIST");
+        if (!rawTickers.length) throw new Error("EMPTY NSERC TICKER LIST");
 
-        quarters = Object.keys(rawTickers[0].byQuarter || {}).sort();
-        selectedQuarter = quarters[quarters.length - 1] || "";
+        years = Object.keys(rawTickers[0].byYear || {}).sort();
+        selectedYear = years[years.length - 1] || "2025";
 
         render();
         startTapeTimer();

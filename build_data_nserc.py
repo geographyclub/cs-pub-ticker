@@ -4,8 +4,8 @@ import json
 import os
 import re
 
-NSERC_INPUT_PATTERN = "data/NSERC_FY*_Expenditures.csv"
-NSERC_OUTPUT_FILE = "nserc/nserc.json"
+NSERC_INPUT_PATTERN = "data/nserc/NSERC_FY*_Expenditures.csv"
+NSERC_OUTPUT_FILE = "data/nserc/nserc.json"
 MAX_GRANTS_PER_TICKER = 100
 INVALID_CODES = {"", "0", "10000", "9999", "99999", "UNSPEC", "NA", "N/A"}
 

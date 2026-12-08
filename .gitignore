@@ -12,7 +12,7 @@ venv/
 env/
 
 # Raw NSERC CSV dumps (keep compiled data/*.json tracked)
-data/*.csv
+data/nserc/*.csv
 
 # OS & editor clutter
 .DS_Store

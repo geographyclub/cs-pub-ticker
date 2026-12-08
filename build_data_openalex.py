@@ -7,20 +7,24 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-OPENALEX_OUTPUT_FILE = "openalex/openalex.json"
+OPENALEX_OUTPUT_FILE = "data/openalex/openalex.json"
 OPENALEX_COUNTRY = "CA"     # Canadian institutions
 OPENALEX_FIELD_ID = "17"    # Computer Science
 MAX_PAPERS_PER_TICKER = 100
 
 
-def four_full_quarters_start(ref_date: date | None = None) -> tuple[str, list[str]]:
+def five_full_quarters_start(ref_date: date | None = None) -> tuple[str, list[str]]:
     today = ref_date or date.today()
     curr_q_start_month = ((today.month - 1) // 3) * 3 + 1
-    start_date = date(today.year - 1, curr_q_start_month, 1)
+
+    # Step back 5 full quarters (15 months) before the current quarter start
+    total_months = today.year * 12 + (curr_q_start_month - 1) - 15
+    start_year, start_month = total_months // 12, (total_months % 12) + 1
+    start_date = date(start_year, start_month, 1)
 
     quarters = []
     y, m = start_date.year, start_date.month
-    for _ in range(4):
+    for _ in range(5):
         quarters.append(f"{y}-Q{math.ceil(m / 3)}")
         m += 3
         if m > 12:
@@ -47,26 +51,27 @@ def date_to_quarter(date_str: str) -> str | None:
         return None
 
 
-def extract_primary_cs_topic(w: dict) -> dict | None:
-    raw_topics = w.get("topics") or []
-    if not raw_topics and w.get("primary_topic"):
-        raw_topics = [w["primary_topic"]]
-
-    for t in raw_topics:
+def extract_topics(w: dict) -> tuple[dict | None, list[str]]:
+    primary = None
+    others = []
+    for t in w.get("topics") or []:
         if not t:
             continue
         tid = short_id(t.get("id", ""))
-        sub = t.get("subfield") or {}
-        fld = t.get("field") or {}
+        name = (t.get("display_name") or "").strip()
+        if not tid or not name:
+            continue
 
-        if tid and short_id(fld.get("id", "")) == OPENALEX_FIELD_ID:
-            return {
+        if primary is None and short_id((t.get("field") or {}).get("id", "")) == OPENALEX_FIELD_ID:
+            sub = t.get("subfield") or {}
+            primary = {
                 "topic_id": tid,
-                "topic_name": t.get("display_name") or tid,
-                "subfield_id": short_id(sub.get("id", "")),
+                "topic_name": name,
                 "subfield_name": sub.get("display_name") or "Computer Science",
             }
-    return None
+        elif name not in others:
+            others.append(name)
+    return primary, others
 
 
 def extract_keywords(w: dict, limit: int = 6) -> str:
@@ -88,19 +93,20 @@ def extract_venue(w: dict) -> str:
 
 def process_openalex() -> None:
     os.makedirs(os.path.dirname(OPENALEX_OUTPUT_FILE), exist_ok=True)
-    from_date, complete_quarters = four_full_quarters_start()
+    from_date, complete_quarters = five_full_quarters_start()
     valid_quarters = set(complete_quarters)
+    ttm_quarters = set(complete_quarters[1:])
     latest_q = complete_quarters[-1]
 
     print(
         f"Fetching Canadian university CS OpenAlex works from {from_date} "
-        f"(complete QoQ window: {complete_quarters[0]}..{latest_q})...",
+        f"(complete 5Q YoY/QoQ window: {complete_quarters[0]}..{latest_q})...",
         flush=True,
     )
 
     url = "https://api.openalex.org/works"
     api_key = os.getenv("OPENALEX_API_KEY", "").strip()
-    headers = {"User-Agent": "VarsityTicker/0.6"}
+    headers = {"User-Agent": "CS-Pub-Ticker/0.8"}
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
 
@@ -119,8 +125,8 @@ def process_openalex() -> None:
                 f"from_publication_date:{from_date}"
             ),
             "select": (
-                "id,doi,title,publication_year,publication_date,type,"
-                "authorships,primary_topic,topics,cited_by_count,keywords,primary_location"
+                "id,doi,title,publication_date,type,"
+                "authorships,topics,cited_by_count,keywords,primary_location"
             ),
             "sort": "publication_date:desc",
             "per_page": 100,
@@ -148,7 +154,7 @@ def process_openalex() -> None:
             if not quarter or quarter not in valid_quarters:
                 continue
 
-            topic = extract_primary_cs_topic(w)
+            topic, other_topics = extract_topics(w)
             if not topic:
                 continue
 
@@ -187,19 +193,21 @@ def process_openalex() -> None:
             q_bucket["count"] += 1
             q_bucket["citations"] += citations
 
-            sectors[tid]["papers"].append({
-                "id": work_id,
-                "doi": w.get("doi") or "",
-                "title": w.get("title") or "Untitled Work",
-                "date": pub_date,
-                "quarter": quarter,
-                "type": w.get("type") or "",
-                "venue": extract_venue(w),
-                "citations": citations,
-                "institutions": ca_insts[:3],
-                "authors": authors,
-                "keywords": extract_keywords(w),
-            })
+            if quarter in ttm_quarters:
+                sectors[tid]["papers"].append({
+                    "id": work_id,
+                    "doi": w.get("doi") or "",
+                    "title": w.get("title") or "Untitled Work",
+                    "date": pub_date,
+                    "quarter": quarter,
+                    "type": w.get("type") or "",
+                    "venue": extract_venue(w),
+                    "citations": citations,
+                    "institutions": ca_insts[:3],
+                    "authors": authors,
+                    "topics": other_topics,
+                    "keywords": extract_keywords(w),
+                })
 
             fetched_count += 1
             if fetched_count % 1000 == 0:
@@ -208,7 +216,7 @@ def process_openalex() -> None:
     tickers = list(sectors.values())
     for t in tickers:
         t["papers"].sort(
-            key=lambda p: (p["quarter"], p["citations"], p["date"]),
+            key=lambda p: p["citations"],
             reverse=True,
         )
         t["papers"] = t["papers"][:MAX_PAPERS_PER_TICKER]
